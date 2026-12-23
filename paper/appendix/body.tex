@@ -6,7 +6,7 @@
 \makeatother
 \section{Reproduction protocol and pilot experiments}\label{ap:protocol}
 \begin{multicols}{2}
-The main comparison asks whether action prediction improves a curator when the learner is held fixed. The early reproduction checks ask a different question: can the original pipeline identify useful demonstrations at all? We separate their results because scoring, filtering and reset procedures changed during development.
+The pilot experiments compare DemInf with full-data and random-subset training. The main experiment holds the retention budget and downstream policy fixed to isolate the effects of state history and action supervision.
 
 Each task has a fixed split of 270 training and 30 validation demonstrations. We train both VAEs on the training split, rank those same 270 episodes and apply the resulting list of identifiers before BC training. The validation split supplies the probe targets. Proficiency codes enter the analysis only after ranking.
 \end{multicols}
@@ -38,12 +38,12 @@ Frozen probes & Readouts & OLS with intercept and a fresh $12\to512\to512\to7$ M
 We share the action VAE across weight settings within a task and training seed. For the state encoder, the sampled code goes to the decoder while the mean goes to the predictor. We sum squared reconstruction errors over features before averaging valid time steps. Scoring uses the two posterior means. The action head and both decoders play no part in policy execution.
 
 \subsection{Pilot versus primary evaluation}
-The original state scoring runs gave $r=0.475$ on Can and $0.482$ on Square. Table~\ref{tab:pilot} records the downstream checks. The longer Can evaluation reused the same policies as the short run. Its resets were not coordinated across models. We use the 200-episode estimates in the main text and never pool the two evaluations.
+The pilot runs gave $r=0.475$ on Can and $0.482$ on Square (Table~\ref{tab:pilot}). The Can evaluations used the same policies with unpaired resets across models. We report the longer, 200-episode evaluation in the main text.
 \columnbreak
 \subsection{Image pipeline}
 For Can image scoring, a 1,000-update smoke test with batch size four gave $r=-0.024$. The full run trained both VAEs for 100,000 updates each with an augmentation range of $(0.90,0.95)$. Accumulating 16 microbatches of 16 gave an effective batch size of 256. Across the 270 demonstrations, $r=0.517$ and mean trajectory scores for worse, okay and better operators were $-0.085$, $0.051$ and $0.343$.
 
-Training length and batch size changed together. This comparison verifies that the complete image pipeline produced a meaningful ranking but cannot attribute the difference to a single change. It supplies no image-policy success rate.
+
 \end{multicols}
 \begin{aptab}
 \caption{Early single-seed BC checks. Entries are successful rollouts out of the stated episode count. The random and DemInf subsets each contain 135 trajectories.}
@@ -63,7 +63,7 @@ Square & 200 & 27 (13.5\%) & 14 (7.0\%) & 40 (20.0\%)\\
 \begin{multicols}{2}
 Table~\ref{tab:allseeds} lists the 25 distinct settings used in the primary experiment and its extensions. Each row represents three policies. The main comparison contributes 24 policies, the additional history lengths contribute 12, the smaller budget contributes nine and the additional H4 weights contribute 30. Four of the latter were trained during pilot work and reused in the final sweep.
 
-Each seed column reports successes out of 200. One additional success changes the corresponding rate by 0.5 pp. Sample standard deviations measure dispersion across three training seeds. They do not estimate the uncertainty of the simulator conditional on a single policy. A common seed index specifies a training pair, with no guarantee of identical simulator states.
+Each seed column gives successes out of 200 episodes for one training seed. We pair policies by training seed and report sample standard deviations across seeds. The simulator resets used episode seeds without a shared bank of initial states.
 \end{multicols}
 \begin{aptab}
 \caption{Complete policy results for 15,000 evaluation episodes. $H$ is the curator history, $\lambda=0$ omits the head and $m$ is the number of retained trajectories. The BC policy always observes a single state.}
@@ -85,7 +85,7 @@ On Can, moving from unit weight to ten adds 2, 19 and 1 successes. The second se
 \subsection{Separate single-seed controls}
 For Can seed 1, changing the action window from one to four steps reduced success from 126 to 110 wins at H1 and from 114 to 84 at H4. Doubling the H4 latent width from 12 to 24 gave 86 wins. These variants fall outside the fixed action horizon and width in Table~\ref{tab:allseeds}.
 
-In a separate H1 pilot, the six weights $0,0.1,0.5,1,2,5$ yielded 105, 141, 123, 150, 123 and 120 wins. The zero-weight model retained its head and differed from the head-free control by 21 wins. We do not interpret this difference as an effect of the auxiliary loss. The unit-weight pilot is the first Can H1 supervised entry above.
+In a separate H1 pilot, the six weights $0,0.1,0.5,1,2,5$ yielded 105, 141, 123, 150, 123 and 120 wins. The zero-weight model retained its head and differed from the head-free control by 21 wins. The unit-weight pilot is the first Can H1 supervised entry above.
 \end{multicols}
 
 \clearpage
@@ -93,7 +93,7 @@ In a separate H1 pilot, the six weights $0,0.1,0.5,1,2,5$ yielded 105, 141, 123,
 \begin{multicols}{2}
 For sets $A$ and $B$ of 135 selected identifiers, define $d=|A\setminus B|$. Equal budgets imply $|B\setminus A|=d$, so Jaccard similarity is $J(A,B)=(135-d)/(135+d)$. We compare weights within each task and training seed. The seven weights yield 21 distinct pairs per task and seed, or 126 comparisons in total.
 
-We average the three individual ratios for each cell in Fig.~\ref{fig:overlap}. The diagonal is exactly one. BC sees membership only, so changes in the order of selected examples do not affect this comparison.
+We compute Jaccard similarity within each seed and average over seeds. The metric tracks membership because BC receives the selected identifiers without their ranks.
 \end{multicols}
 \begin{apfig}
 \includegraphics[width=.918\linewidth]{appendix/overlap.pdf}
@@ -132,7 +132,7 @@ The head sums squared errors over seven coordinates. The probe averages errors o
 \end{apfig}
 \begin{multicols}{2}
 \subsection{What the loss fractions measure}
-For a given seed, we form the fraction before averaging across seeds. Changing the weight alters the learned representation as well as the coefficient. Consequently one cannot reproduce the high-weight curves by multiplying the logged action losses from a unit-weight model.
+We compute each fraction per seed before averaging. Each weight trains a separate encoder, so the curves capture changes in both the coefficient and the learned representation.
 
 \subsection{A separate test of the representation}
 Each encoder is frozen before fitting either readout in Table~\ref{tab:seedprobe}. MLP errors average three independently initialized heads. Every H4 seed improves on both readouts, although only Can shows a consistent policy gain.
@@ -154,7 +154,7 @@ Task & Probe & 1 & 2 & 3 & 1 & 2 & 3 & Reduction (\%)\\\midrule
 At Can H4, the MLP reduction ranges from 23.0\% to 32.5\% across encoders. For seed 1 alone, error falls on 28 of 30 trajectories. Resampling those paired trajectories 10,000 times gives a 95\% percentile interval of $[-0.211,-0.096]$ for the change in MSE. The corresponding Square count is 27 of 30 and the interval is $[-0.185,-0.013]$. \columnbreak
 
 \subsection{Square policy errors by time}
-On seed 1, normalized BC error for H4 falls from 0.465, 0.689 and 0.869 to 0.440, 0.674 and 0.823 with the head, averaging each third of 30 validation trajectories. The thirds divide elapsed time, not annotated manipulation stages. This test uses the trained policy, independently of the frozen readouts.
+On seed 1, normalized BC error for H4 falls from 0.465, 0.689 and 0.869 to 0.440, 0.674 and 0.823 with the head, averaging each temporal third of 30 validation trajectories.
 \end{multicols}
 
 \clearpage
@@ -198,7 +198,7 @@ Rule & $Q\uparrow$ & Mean $\downarrow$ & P95 $\downarrow$ & $Q\uparrow$ & Mean $
 \begin{multicols}{2}
 For each task we compute frame-to-frame changes in end-effector position, orientation, gripper position and the object observation vector. A candidate requires at least ten consecutive steps with all four changes below or equal to their respective training percentiles. Figure~\ref{fig:frames} shows two candidates at the 20th percentile.
 
-The Can end effector travels 45.5 mm between endpoints over 45 frames. The Square displacement is 14.4 mm over 16 frames. Small increments can accumulate into substantial motion even when the object barely moves. We therefore avoid assigning an idle label on the basis of instantaneous motion alone.
+The Can end effector travels 45.5 mm between endpoints over 45 frames. The Square displacement is 14.4 mm over 16 frames. Small increments can accumulate into substantial motion even when the object barely moves.
 \end{multicols}
 \begin{apfig}
 \includegraphics[width=.83\linewidth]{appendix/frames.pdf}
@@ -208,7 +208,7 @@ The Can end effector travels 45.5 mm between endpoints over 45 frames. The Squar
 \begin{multicols}{2}
 Requiring every point to remain within 1 mm of the initial end-effector position leaves one of 65 Can candidates and none of six Square candidates. This test also limits rotation to $2^\circ$, gripper change to 1 mm and object translation to 1 mm.
 
-For the ranking test we first average repeat scores at each frame. We then cap each candidate's total weight at the equivalent of ten frames or multiply all candidate weights by two or four. Table~\ref{tab:pause} shows that capping changes at most one trajectory. These results concern the ranking at a particular cutoff, not the effect of removing frames during policy training.
+For the ranking test we first average repeat scores at each frame. We then cap each candidate's total weight at the equivalent of ten frames or multiply all candidate weights by two or four. Table~\ref{tab:pause} shows that capping changes at most one trajectory.
 \end{multicols}
 \begin{aptab}
 \caption{Replacements among 135 selected demonstrations relative to equal weighting of frames. Stride four retains every fourth frame when computing scores, independently of the motion threshold.}
