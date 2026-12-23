@@ -1,5 +1,7 @@
 # AP-DemInf · 机器人示范数据筛选的复现与改进
 
+通信信号分析期末论文 · Term Paper for Communication Signal Analysis
+
 基于 [DemInf 原论文（RSS 2025）](https://www.roboticsproceedings.org/rss21/p023.pdf) 和 [作者代码](https://github.com/jhejna/demonstration-information) 的课程实验。我们在 RoboMimic Can、Square 两个任务上，研究状态 VAE 加入动作预测监督后，筛选出的示范能否训练出更好的策略。
 
 [论文 PDF](paper/AP-DemInf-Zecai-Xie.pdf) · [LaTeX 与图表复核](paper/README.md) · [实验结果索引](results/README.md) · [复现指南](docs/REPRODUCE.md) · [主实验与早期评测记录](results/rollouts.csv) · [改进模型](openx/algs/action_predictive_vae.py) · [上游说明](docs/UPSTREAM.md)
