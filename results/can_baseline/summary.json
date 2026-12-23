@@ -1,0 +1,56 @@
+{
+  "datasets": {
+    "can": {
+      "episodes": 300,
+      "train": 270,
+      "val": 30,
+      "bytes": 112486112,
+      "sha256": "1cd1f6a23dd50fc057e3c65bcf710f402a22896a814047e04c3fdbb8f0dfd71f",
+      "url": "https://downloads.cs.stanford.edu/downloads/rt_benchmark/can/mh/low_dim.hdf5"
+    },
+    "square": {
+      "episodes": 300,
+      "train": 270,
+      "val": 30,
+      "bytes": 123863240,
+      "sha256": "7e58906366d79996f13785ff2dd0fe346230373532addc2afc7c92611ae42887",
+      "url": "https://downloads.cs.stanford.edu/downloads/rt_benchmark/square/mh/low_dim.hdf5"
+    }
+  },
+  "seed": 1,
+  "steps_per_vae": 50000,
+  "training_batch_size": 256,
+  "scoring_batch_size": 1024,
+  "scope": "state VAE + action VAE + KSG; no policy rollout evaluation",
+  "scored_episodes": 270,
+  "pearson_r": 0.4748029112815857,
+  "episode_mean_scores_by_label": {
+    "1": -0.08806407451629639,
+    "2": 0.02076714299619198,
+    "3": 0.4150109887123108
+  },
+  "state_final_metrics": {
+    "train/kl_loss": "16.879242",
+    "train/loss": "1.1234138",
+    "train/recon_loss/observation.state": "0.27945173",
+    "train/recon_loss/total": "0.27945173",
+    "train/lr": "0.00010000000000000003",
+    "val/can_mh/kl_loss": "17.301323",
+    "val/can_mh/loss": "2.082994",
+    "val/can_mh/recon_loss/observation.state": "1.217928",
+    "val/can_mh/recon_loss/total": "1.217928",
+    "step": "50000"
+  },
+  "action_final_metrics": {
+    "train/kl_loss": "9.288256",
+    "train/loss": "0.6144543",
+    "train/recon_loss/action": "0.15004157",
+    "train/recon_loss/total": "0.15004157",
+    "train/lr": "0.00010000000000000003",
+    "val/can_mh/kl_loss": "9.308922",
+    "val/can_mh/loss": "0.61926514",
+    "val/can_mh/recon_loss/action": "0.15381904",
+    "val/can_mh/recon_loss/total": "0.15381904",
+    "step": "50000"
+  }
+}

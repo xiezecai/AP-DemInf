@@ -1,0 +1,27 @@
+{
+  "1_can_1_w0": {
+    "successes": 105,
+    "episodes": 200,
+    "rate": 0.525
+  },
+  "1_can_1_w0p1": {
+    "successes": 141,
+    "episodes": 200,
+    "rate": 0.705
+  },
+  "1_can_1_w0p5": {
+    "successes": 123,
+    "episodes": 200,
+    "rate": 0.615
+  },
+  "1_can_1_w2": {
+    "successes": 123,
+    "episodes": 200,
+    "rate": 0.615
+  },
+  "1_can_1_w5": {
+    "successes": 120,
+    "episodes": 200,
+    "rate": 0.6
+  }
+}

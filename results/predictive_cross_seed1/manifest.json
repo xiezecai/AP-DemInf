@@ -1,0 +1,38 @@
+{
+  "groups": [
+    "can_1_aux",
+    "square_1_base",
+    "square_1_aux",
+    "square_4_base",
+    "square_4_aux"
+  ],
+  "reused_can": {
+    "can_1_base": "results/can_temporal_seed1/h1k1",
+    "can_4_base": "results/can_temporal_seed1/h4k1",
+    "can_4_aux": "results/can_predictive_seed1/aux12"
+  },
+  "action_vae": {
+    "can": "results/can_temporal_seed1/vae_a1/50000",
+    "square": "results/square_state_seed1/vae_a/50000"
+  },
+  "seed": 1,
+  "reset_seed": "10000 + episode index",
+  "episodes": 200,
+  "horizon": 400,
+  "vae_steps": 50000,
+  "bc_steps": 100000,
+  "batch": 256,
+  "beta": 0.05,
+  "latent": 12,
+  "aux_weight": 1,
+  "ksg_k": [
+    5,
+    6,
+    7
+  ],
+  "passes": 4,
+  "scoring_batch": 1024,
+  "retain": 135,
+  "bc_history": 1,
+  "action_window": 1
+}

@@ -1,0 +1,72 @@
+{
+  "task": "can/mh",
+  "seed": 1,
+  "variants": [
+    [
+      1,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "vae": {
+    "steps": 50000,
+    "batch": 256,
+    "beta": 0.05,
+    "z_state": 12,
+    "z_action": 6,
+    "mlp": [
+      512,
+      512
+    ],
+    "optimizer": "Adam",
+    "lr": 0.0001,
+    "reconstruction": "feature sum; valid-time mean per sample",
+    "padding": "zero with valid masks; episode-local windows"
+  },
+  "scoring": {
+    "estimator": "KSG",
+    "k": [
+      5,
+      6,
+      7
+    ],
+    "batch": 1024,
+    "passes": 4,
+    "full_dataset": true
+  },
+  "bc": {
+    "steps": 100000,
+    "batch": 256,
+    "seed": 1,
+    "retain": 135,
+    "mlp": [
+      512,
+      512
+    ],
+    "ensemble": 1,
+    "n_obs": 1,
+    "n_action": 1
+  },
+  "evaluation": {
+    "episodes": 200,
+    "horizon": 400,
+    "reset_seed": "10000 + episode index"
+  },
+  "limitations": [
+    "State-only exploratory ablation; single seed",
+    "Fixed hidden/latent widths; input/output parameter counts vary with window length",
+    "Masked zero padding may reveal episode position"
+  ],
+  "commit": "232151defb258b5ceb0a6b62644574b57d981b58"
+}

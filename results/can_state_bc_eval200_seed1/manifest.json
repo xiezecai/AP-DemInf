@@ -1,0 +1,14 @@
+{
+  "groups": [
+    "full",
+    "deminf",
+    "random"
+  ],
+  "episodes_per_group": 200,
+  "horizon": 400,
+  "checkpoint": 100000,
+  "seed": 1,
+  "initialization": "normal environment reset; no saved initial state bank",
+  "success": "any step reports task success",
+  "training": "unchanged State BC; no retraining"
+}

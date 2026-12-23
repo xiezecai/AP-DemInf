@@ -1,0 +1,227 @@
+\appendices
+\setlength{\multicolsep}{7pt}
+\makeatletter
+\newenvironment{apfig}{\par\begingroup\def\@captype{figure}\centering}{\par\endgroup}
+\newenvironment{aptab}{\par\begingroup\def\@captype{table}\centering\renewcommand{\arraystretch}{1.03}}{\par\endgroup}
+\makeatother
+\section{Reproduction protocol and pilot experiments}\label{ap:protocol}
+\begin{multicols}{2}
+The main comparison asks whether action prediction improves a curator when the learner is held fixed. The early reproduction checks ask a different question: can the original pipeline identify useful demonstrations at all? We separate their results because scoring, filtering and reset procedures changed during development.
+
+Each task has a fixed split of 270 training and 30 validation demonstrations. We train both VAEs on the training split, rank those same 270 episodes and apply the resulting list of identifiers before BC training. The validation split supplies the probe targets. Proficiency codes enter the analysis only after ranking.
+\end{multicols}
+\begin{aptab}
+\caption{Settings for the state experiments. A plus sign in the main text denotes the auxiliary head with unit weight unless specified.}
+\label{tab:recipe}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}llp{.50\linewidth}@{}}
+\toprule
+Stage & Parameter & Setting\\\midrule
+State VAE & Input & Concatenated history ending at $t$, masked prefix padding\\
+& Encoder and decoder & Two hidden layers of 512 units each\\
+& Posterior & 12 means and 12 log variances, $\beta=0.05$\\
+& Auxiliary predictor & $12\to128\to7$, ReLU after the first linear layer\\
+Action VAE & Input and posterior & Single action, 6 latent coordinates, no auxiliary head\\
+Both VAEs & Optimization & Adam, $10^{-4}$, batch 256, 50,000 updates each\\
+KSG & Sampling & Four shuffled passes, batch 1,024, $k\in\{5,6,7\}$\\
+& Aggregation & Clip at percentiles 1 and 99, standardize, trajectory mean\\
+Selection & Retained episodes & 135 by default, 54 for the Can budget test\\
+BC & Network & Single state, two 512-unit layers, dropout 0.5, one action\\
+& Optimization & Adam, $10^{-4}$, batch 256, 100,000 updates\\
+Simulator & Evaluation & 200 episodes per policy, at most 400 steps per episode\\
+Frozen probes & Readouts & OLS with intercept and a fresh $12\to512\to512\to7$ MLP\\
+& MLP optimization & Adam, $10^{-4}$, batch 256, 5,000 updates for each of three seeds\\
+\bottomrule
+\end{tabular*}
+\end{aptab}
+\begin{multicols}{2}
+\subsection{Training and scoring}
+We share the action VAE across weight settings within a task and training seed. For the state encoder, the sampled code goes to the decoder while the mean goes to the predictor. We sum squared reconstruction errors over features before averaging valid time steps. Scoring uses the two posterior means. The action head and both decoders play no part in policy execution.
+
+\subsection{Pilot versus primary evaluation}
+The original state scoring runs gave $r=0.475$ on Can and $0.482$ on Square. Table~\ref{tab:pilot} records the downstream checks. The longer Can evaluation reused the same policies as the short run. Its resets were not coordinated across models. We use the 200-episode estimates in the main text and never pool the two evaluations.
+\columnbreak
+\subsection{Image pipeline}
+For Can image scoring, a 1,000-update smoke test with batch size four gave $r=-0.024$. The full run trained both VAEs for 100,000 updates each with an augmentation range of $(0.90,0.95)$. Accumulating 16 microbatches of 16 gave an effective batch size of 256. Across the 270 demonstrations, $r=0.517$ and mean trajectory scores for worse, okay and better operators were $-0.085$, $0.051$ and $0.343$.
+
+Training length and batch size changed together. This comparison verifies that the complete image pipeline produced a meaningful ranking but cannot attribute the difference to a single change. It supplies no image-policy success rate.
+\end{multicols}
+\begin{aptab}
+\caption{Early single-seed BC checks. Entries are successful rollouts out of the stated episode count. The random and DemInf subsets each contain 135 trajectories.}
+\label{tab:pilot}
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Task & Episodes & Full (270) & Random half & DemInf half\\\midrule
+Can & 50 & 29 (58.0\%) & 27 (54.0\%) & 34 (68.0\%)\\
+Can & 200 & 112 (56.0\%) & 114 (57.0\%) & 137 (68.5\%)\\
+Square & 200 & 27 (13.5\%) & 14 (7.0\%) & 40 (20.0\%)\\
+\bottomrule
+\end{tabular*}
+\end{aptab}
+
+\clearpage
+\section{Policy outcomes by training seed}\label{ap:seeds}
+\begin{multicols}{2}
+Table~\ref{tab:allseeds} lists the 25 distinct settings used in the primary experiment and its extensions. Each row represents three policies. The main comparison contributes 24 policies, the additional history lengths contribute 12, the smaller budget contributes nine and the additional H4 weights contribute 30. Four of the latter were trained during pilot work and reused in the final sweep.
+
+Each seed column reports successes out of 200. One additional success changes the corresponding rate by 0.5 pp. Sample standard deviations measure dispersion across three training seeds. They do not estimate the uncertainty of the simulator conditional on a single policy. A common seed index specifies a training pair, with no guarantee of identical simulator states.
+\end{multicols}
+\begin{aptab}
+\caption{Complete policy results for 15,000 evaluation episodes. $H$ is the curator history, $\lambda=0$ omits the head and $m$ is the number of retained trajectories. The BC policy always observes a single state.}
+\label{tab:allseeds}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrr rrr rr@{}}
+\toprule
+&&&&\multicolumn{3}{c}{Successful episodes}&\multicolumn{2}{c}{Success (\%)}\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Task & $H$ & $\lambda$ & $m$ & Seed 1 & Seed 2 & Seed 3 & Mean & SD\\
+\midrule
+\tableinput{appendix/allseeds.tex}
+\bottomrule
+\end{tabular*}
+\end{aptab}
+\begin{multicols}{2}
+\subsection{Interpreting the strongest observed settings}
+On Can, moving from unit weight to ten adds 2, 19 and 1 successes. The second seed accounts for 19 of the 22 extra successes. On Square, the same change removes 3, 1 and 5 successes. A consistent direction among these seeds can coexist with substantial variation in effect size.
+
+\subsection{Separate single-seed controls}
+For Can seed 1, changing the action window from one to four steps reduced success from 126 to 110 wins at H1 and from 114 to 84 at H4. Doubling the H4 latent width from 12 to 24 gave 86 wins. These variants fall outside the fixed action horizon and width in Table~\ref{tab:allseeds}.
+
+In a separate H1 pilot, the six weights $0,0.1,0.5,1,2,5$ yielded 105, 141, 123, 150, 123 and 120 wins. The zero-weight model retained its head and differed from the head-free control by 21 wins. We do not interpret this difference as an effect of the auxiliary loss. The unit-weight pilot is the first Can H1 supervised entry above.
+\end{multicols}
+
+\clearpage
+\section{How much does the selected dataset change?}\label{ap:sets}
+\begin{multicols}{2}
+For sets $A$ and $B$ of 135 selected identifiers, define $d=|A\setminus B|$. Equal budgets imply $|B\setminus A|=d$, so Jaccard similarity is $J(A,B)=(135-d)/(135+d)$. We compare weights within each task and training seed. The seven weights yield 21 distinct pairs per task and seed, or 126 comparisons in total.
+
+We average the three individual ratios for each cell in Fig.~\ref{fig:overlap}. The diagonal is exactly one. BC sees membership only, so changes in the order of selected examples do not affect this comparison.
+\end{multicols}
+\begin{apfig}
+\includegraphics[width=.918\linewidth]{appendix/overlap.pdf}
+\caption{\textbf{Selection overlap at fixed history.} Both axes give the H4 action prediction weight. Each entry is the mean Jaccard similarity over three matched seed pairs. Darker cells indicate greater overlap. Both panels use the same color scale.}
+\label{fig:overlap}
+\end{apfig}
+\begin{aptab}
+\caption{Screening metrics across all 270 scores and the retained half. $r$ and $\rho$ denote Pearson and Spearman correlation with operator proficiency. $J_0$ and $J_1$ compare against the head-free and unit-weight sets. $d_1$ counts replacements relative to unit weight. All entries are means over seeds.}
+\label{tab:selection}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Task & $\lambda$ & $r$ & $\rho$ & $Q_{135}$ & $J_0$ & $J_1$ & $d_1$\\\midrule
+\tableinput{appendix/selection.tex}
+\bottomrule
+\end{tabular*}
+\end{aptab}
+\begin{multicols}{2}
+\subsection{Similar overlap, different outcomes}
+Moving from one to ten exchanges 11.3 Can demonstrations and 13.0 Square demonstrations on average. Both tasks retain more than 120 of the original 135 examples on average. Yet Can gains 3.67 pp and Square loses 1.50 pp. The fraction replaced alone gives little guidance about the sign of the change.
+
+\subsection{A possible follow-up}
+For a pair of weights, keep the intersection fixed and train policies after swapping only some of the differing trajectories. Matching episode lengths and proficiency levels would help distinguish the contribution of particular behaviors from a change in total training frames. The present comparison does not isolate individual trajectory effects.
+\end{multicols}
+
+\clearpage
+\section{Loss composition and independent action readouts}\label{ap:loss}
+\begin{multicols}{2}
+We extract the training and validation terms logged at the 50,000-step state VAE checkpoint. Each point in Fig.~\ref{fig:loss} averages three encoder seeds. The training values reflect the final logging interval. Validation values reflect the validation batches evaluated at the checkpoint. Neither curve averages over the full optimization path.
+
+The head sums squared errors over seven coordinates. The probe averages errors over independently standardized coordinates and weights each trajectory equally. The two error scales are therefore distinct.
+\end{multicols}
+\begin{apfig}
+\includegraphics[width=.90\linewidth]{appendix/loss.pdf}
+\caption{\textbf{Training and validation losses versus $\lambda$.} Shading spans one sample standard deviation. The first three columns show unweighted terms. The last gives the weighted action contribution to the total loss in percent. At zero weight the head is absent, so its prediction error is undefined and its loss contribution is zero.}
+\label{fig:loss}
+\end{apfig}
+\begin{multicols}{2}
+\subsection{What the loss fractions measure}
+For a given seed, we form the fraction before averaging across seeds. Changing the weight alters the learned representation as well as the coefficient. Consequently one cannot reproduce the high-weight curves by multiplying the logged action losses from a unit-weight model.
+
+\subsection{A separate test of the representation}
+Each encoder is frozen before fitting either readout in Table~\ref{tab:seedprobe}. MLP errors average three independently initialized heads. Every H4 seed improves on both readouts, although only Can shows a consistent policy gain.
+\end{multicols}
+\begin{aptab}
+\caption{H4 validation action MSE by encoder seed. Reduction is calculated from the two means using unrounded errors. All runs omit the first three frames per episode.}
+\label{tab:seedprobe}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Head-free}&\multicolumn{3}{c}{Unit weight}&\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Task & Probe & 1 & 2 & 3 & 1 & 2 & 3 & Reduction (\%)\\\midrule
+\tableinput{appendix/probes.tex}
+\bottomrule
+\end{tabular*}
+\end{aptab}
+\begin{multicols}{2}
+\subsection{Two sources of uncertainty}
+At Can H4, the MLP reduction ranges from 23.0\% to 32.5\% across encoders. For seed 1 alone, error falls on 28 of 30 trajectories. Resampling those paired trajectories 10,000 times gives a 95\% percentile interval of $[-0.211,-0.096]$ for the change in MSE. The corresponding Square count is 27 of 30 and the interval is $[-0.185,-0.013]$. \columnbreak
+
+\subsection{Square policy errors by time}
+On seed 1, normalized BC error for H4 falls from 0.465, 0.689 and 0.869 to 0.440, 0.674 and 0.823 with the head, averaging each third of 30 validation trajectories. The thirds divide elapsed time, not annotated manipulation stages. This test uses the trained policy, independently of the frozen readouts.
+\end{multicols}
+
+\clearpage
+\section{Offline diagnostics of coverage and low motion}\label{ap:diagnostics}
+\begin{multicols}{2}
+We use the seed-1 DemInf rankings from Appendix~\ref{ap:protocol} to test whether filtering leaves gaps in the initial object poses of 270 training episodes per task.
+
+We divide each initial horizontal coordinate into empirical thirds and yaw into four equal angular intervals. All 36 cells contain demonstrations on each task. DemInf misses one cell per task. The omitted Can cell contains five trajectories with mean proficiency 1.60. The Square cell contains six averaging 1.33.
+\end{multicols}
+\begin{apfig}
+\includegraphics[width=.86\linewidth]{appendix/poses.pdf}
+\caption{\textbf{Initial object poses in the training set and two half-size subsets.} Points mark the initial object center. Color encodes yaw in radians. Axis ranges are fixed within each task. The last column is the particular random subset used in the pilot.}
+\label{fig:pose}
+\end{apfig}
+\begin{multicols}{2}
+\subsection{Comparison with random subsets}
+We measured the distance from each standardized position to its nearest retained neighbor. The mean distance for DemInf was 0.073 on Can and 0.074 on Square. Medians for 1,000 random halves were 0.071 and 0.076.
+
+Adding circular yaw distance divided by $\pi$ as a third component put DemInf at the 89.1st and 73.2nd percentiles of random mean distances. Larger distances indicate worse coverage. The largest Can gap reached the 95.3rd percentile, a reason to inspect rare poses even though average spatial coverage differed little.
+
+\subsection{A competing selection rule}
+We encoded 32 evenly spaced states per demonstration. At each step a greedy procedure adds the trajectory minimizing the mean distance from all reference states to their nearest selected state. We either allow every trajectory or restrict candidates to the top 203 under DemInf.
+
+For evaluation we sample 31 interleaved time points per trajectory. The restricted rule reduces distance by 12.6\% on Can and 17.6\% on Square, but it loses 0.230 and 0.200 proficiency points (Table~\ref{tab:cover}). The audit reuses episodes and embedding geometry. Neither coverage variant was tested in simulation.
+\end{multicols}
+\begin{aptab}
+\caption{Quality and latent coverage at 135 demonstrations. $Q$ is mean proficiency. Mean and 95th percentile distances measure the nearest selected frame in latent space. Distances are comparable within each task.}
+\label{tab:cover}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Can}&\multicolumn{3}{c}{Square}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Rule & $Q\uparrow$ & Mean $\downarrow$ & P95 $\downarrow$ & $Q\uparrow$ & Mean $\downarrow$ & P95 $\downarrow$\\\midrule
+\tableinput{appendix/coverage.tex}
+\bottomrule
+\end{tabular*}
+\end{aptab}
+
+\clearpage
+\subsection{Which low-motion intervals should count as pauses?}
+\begin{multicols}{2}
+For each task we compute frame-to-frame changes in end-effector position, orientation, gripper position and the object observation vector. A candidate requires at least ten consecutive steps with all four changes below or equal to their respective training percentiles. Figure~\ref{fig:frames} shows two candidates at the 20th percentile.
+
+The Can end effector travels 45.5 mm between endpoints over 45 frames. The Square displacement is 14.4 mm over 16 frames. Small increments can accumulate into substantial motion even when the object barely moves. We therefore avoid assigning an idle label on the basis of instantaneous motion alone.
+\end{multicols}
+\begin{apfig}
+\includegraphics[width=.83\linewidth]{appendix/frames.pdf}
+\caption{\textbf{Recorded RoboMimic observations} \cite{robo} from Can demonstration 280 and Square demonstration 61. External and wrist views are synchronized within each pair. The central three columns span each candidate interval. The flanking frames provide context.}
+\label{fig:frames}
+\end{apfig}
+\begin{multicols}{2}
+Requiring every point to remain within 1 mm of the initial end-effector position leaves one of 65 Can candidates and none of six Square candidates. This test also limits rotation to $2^\circ$, gripper change to 1 mm and object translation to 1 mm.
+
+For the ranking test we first average repeat scores at each frame. We then cap each candidate's total weight at the equivalent of ten frames or multiply all candidate weights by two or four. Table~\ref{tab:pause} shows that capping changes at most one trajectory. These results concern the ranking at a particular cutoff, not the effect of removing frames during policy training.
+\end{multicols}
+\begin{aptab}
+\caption{Replacements among 135 selected demonstrations relative to equal weighting of frames. Stride four retains every fourth frame when computing scores, independently of the motion threshold.}
+\label{tab:pause}
+\begin{tabular*}{.90\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Task & Percentile & Cap & Double & Quadruple & Stride four\\\midrule
+Can & 10 & 0 & 0 & 0 & 7\\
+& 20 & 1 & 2 & 3 & 7\\
+& 30 & 1 & 4 & 8 & 7\\\midrule
+Square & 10 & 0 & 0 & 0 & 5\\
+& 20 & 0 & 0 & 0 & 5\\
+& 30 & 1 & 0 & 1 & 5\\
+\bottomrule
+\end{tabular*}
+\end{aptab}

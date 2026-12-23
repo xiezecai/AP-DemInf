@@ -1,0 +1,293 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+\usepackage[numbers]{natbib}
+\usepackage{multicol}
+\usepackage{flushend,graphicx,amsmath,amssymb,booktabs}
+\usepackage[bookmarks=true,hidelinks]{hyperref}
+\hypersetup{pdftitle={AP-DemInf: Action-Predictive State Embeddings for Robot Demonstration Curation},pdfauthor={Zecai Xie}}
+\newcommand{\ap}{AP-DemInf}
+\newcommand{\E}{\mathbb E}
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}
+\title{AP-DemInf: Action-Predictive State Embeddings\\for Robot Demonstration Curation}
+\author{\IEEEauthorblockN{Zecai Xie}
+\IEEEauthorblockA{\href{mailto:xiezecai03@qq.com}{\texttt{xiezecai03@qq.com}}}}
+\maketitle
+\begin{abstract}
+A robot can pass through the same pose when approaching an object and when withdrawing from it. Recent states help distinguish these motions, but a representation trained to reconstruct poses can give little weight to their differences. We introduce \ap{}, a modification of DemInf that predicts the demonstrated action from the posterior mean of a four-state variational encoder. The prediction head is discarded before scoring. A single-frame policy learns from the selected demonstrations. Across three encoder seeds, a fresh nonlinear readout reduces action prediction error by 27.8\% on RoboMimic Can and 15.7\% on Square relative to reconstruction alone. At 50\% retention, adding the head to the four-state encoder raises mean policy success from 62.00\% to 69.17\% on Can. On Square the change is small (21.83\% to 22.17\%). A sweep over seven supervision weights reveals a task-dependent trade-off. Increasing the weight from one to ten improves score agreement with operator proficiency on both tasks, yet success increases on Can and decreases on Square for all three seeds. Our results distinguish the ability to recover actions from an embedding from the utility of the examples it selects.
+Code and experimental results are available at \url{https://github.com/xiezecai/AP-DemInf}.
+\end{abstract}
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+A dataset curator must decide which demonstrations to keep before a policy encounters the consequences of that decision. Consider two successful attempts to pick up a can. One operator moves directly to a grasp. Another repeatedly approaches and retreats before closing the gripper. Both trajectories contain nearly identical poses. For a curator that judges whether actions are predictable from states, grouping those poses together can obscure the distinction between a consistent approach and a sequence of corrections.
+
+DemInf \cite{deminf} addresses demonstration selection by estimating how much each trajectory contributes to state--action mutual information. It first learns separate state and action representations with variational autoencoders (VAEs). These representations determine which samples count as neighbors. A small reconstruction error in an action-relevant direction can therefore matter more for curation than a larger error in a direction unrelated to control.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{comparison.pdf}
+\caption{\textbf{Where AP-DemInf changes the curator.} (a) The trajectory and embedding stages, cropped from Fig.~1 of Hejna et al.~\cite{deminf}. Their diagram allows action chunks. We use one action per step. (b) The expanded state branch contrasts single-frame reconstruction with our four-frame input and action loss. Both methods use the same action embedding and scoring rule in our comparison.}
+\label{fig:diff}
+\end{figure*}
+
+We ask whether an explicit action prediction target helps the state encoder use a short history. Our motivation comes from a discrepancy on Can. A predictor given four raw states makes about 41\% less error than one given four copies of the current state. After encoding single states and histories into separate 12-dimensional representations, the corresponding advantage is about 1\%. This comparison motivates a change in the training objective. The probe alone cannot identify which information the encoder discarded.
+
+We train the state VAE to reconstruct the history and predict the current action from the same posterior (Fig.~\ref{fig:diff}). A separate action VAE and the original scoring rule remain in place. Only the selected demonstration identifiers pass from the curator to the learner. This separation lets us test whether a policy that observes a single state can benefit from a curator that sees more.
+
+Our factorial comparison separates supervision from history length. The four-state variant gains 7.17 percentage points (pp) over its reconstruction control on Can and 3.50 pp over the single-state reference. We trace these changes through frozen features, rankings and subset membership, then vary history length, supervision strength and data budget.
+
+\section{Related Work}
+\subsection{Selecting robot demonstrations}
+RoboMimic \cite{robo} exposes variation in human proficiency within tasks and supports closed-loop evaluation. This makes it possible to compare an offline judgment about a demonstrator with the behavior of a new policy. These measures answer different questions. A learner can encounter states outside the demonstrations it imitates \cite{dagger}, and an operator's proficiency describes many trajectories at once.
+
+DemInf \cite{deminf} scores trajectories through their contribution to an information estimate, balancing action diversity against conditional predictability. CUPID \cite{cupid} instead uses influence functions to assess training data relative to policy behavior. Our method stays within the former setting. It requires neither an evaluation policy nor simulator returns to rank the data. We use simulator outcomes only after training the downstream policies.
+
+The unit of selection matters. ReMix \cite{remix} optimizes the mixture of data sources, while scaling studies \cite{scale} vary the number of environments and objects. We hold the source and task fixed and choose individual demonstrations. Recent work on mixed-skill evaluation \cite{cura} compares curated data with size-matched random subsets and full-data training. We include these checks separately from our paired test, which asks what changes when two curators receive identical budgets.
+
+\subsection{Learning features for control}
+Variational autoencoders \cite{vae,beta} trade reconstruction fidelity against a constraint on the latent distribution. In robot curation, the choice of which errors to penalize also defines a geometry for comparing demonstrations. Action prediction has precedent as a representation learning signal. For example, inverse dynamics learns features by recovering the action between observations \cite{pathak}. We predict the action indexed by the final observed state, withholding the next observation. Consequently, the predictor must use information available before the demonstrated transition.
+
+Temporal context can also make imitation deceptively easy. Work on keyframe-focused learning \cite{wen} highlights the danger of predicting actions through temporal redundancy. Our history is restricted to states and is available only to the curator. Smooth motions may still be easier to predict than infrequent corrections. We therefore evaluate the resulting policy and explicitly test whether gains persist across choices of probe.
+
+Action chunking \cite{act} and diffusion policies \cite{dp} model sequences of future controls. Here the added context consists of previous states, and the policy predicts one current action. This choice separates temporal information used to select data from the horizon of the deployed predictor. A related observability study \cite{obs} asks how much auxiliary observations reveal about actions beyond the policy input. Our experiment asks a complementary question: can a richer observation history used only during curation help a policy that never receives that history?
+
+\section{Action-Predictive Demonstration Curation}
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{architecture.pdf}
+\caption{\textbf{Architecture of \ap{}.} (A) Four consecutive states enter one encoder. A sampled latent reconstructs valid frames. The action head reads the deterministic mean and receives gradients from the current demonstrated action. (B) After training, we pair this mean with a separately trained action embedding. The decoders and the green action head are absent from scoring. The policy sees only the selected demonstrations.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Problem and histories}
+Our dataset $\mathcal D$ contains $N$ demonstrations. Each trajectory $\tau_i=\{(s_{it},a_{it})\}_{t=1}^{T_i}$ pairs robot and object measurements with a change in end-effector pose and a gripper command. Given a budget of $m$ trajectories, we seek a subset on which a fixed behavioral cloning (BC) procedure attains high task success. We do not observe the utility of individual trajectories. Operator labels are reserved for analysis.
+
+For readability we drop $i$. At time $t$ the input is
+\begin{equation}
+ x_t^{H}=\operatorname{concat}(s_{t-H+1},\ldots,s_t)
+ \in\mathbb R^{HD},\quad H\in\{1,2,4,8\},
+\end{equation}
+where $D$ is the state dimension. Consecutive windows overlap. Missing prefix entries are zero-filled after preprocessing, marked invalid and excluded from the reconstruction loss. No window spans episodes. The primary comparisons use one current action $a_t\in\mathbb R^7$. This fixes the action horizon independently of the state history.
+
+\subsection{Training the state embedding}
+The state encoder returns $\mu_t,\ell_t\in\mathbb R^{12}$, the mean and log variance of a diagonal Gaussian $q_\phi(z\mid x_t^H)$. The decoder $d_\theta$ receives a sample $z_t=\mu_t+\exp(\ell_t/2)\odot\epsilon$ with $\epsilon\sim\mathcal N(0,I)$. A separate two-layer predictor reads the mean directly,
+\begin{equation}
+ \hat a_t=g_\psi(\mu_t)=W_2\,\mathrm{ReLU}(W_1\mu_t+b_1)+b_2.
+\end{equation}
+Its 128 hidden units add $12\cdot128+128+128\cdot7+7=2{,}567$ parameters at a fixed $H$. The mean is also the representation used by the scorer. Sampling noise thus enters the reconstruction path only (Fig.~\ref{fig:arch}).
+
+Let $v_{tj}$ denote validity of frame $j$ in the window and let $x_{tj}$ be its $D$-dimensional block. The per-example objective is
+\begin{align}
+ R_t &= \frac{\sum_{j=1}^H v_{tj}\Vert d_\theta(z_t)_j-x_{tj}\Vert_2^2}
+ {\sum_{j=1}^H v_{tj}},\\
+ K_t &= D_{\rm KL}\!\left(q_\phi(z\mid x_t^H)\,\Vert\,\mathcal N(0,I)\right),\\
+ \mathcal L &= \E_t\!\left[R_t+\beta K_t+
+ \lambda\Vert g_\psi(\mu_t)-a_t\Vert_2^2\right].
+ \label{eq:obj}
+\end{align}
+We sum squared errors over features, average over valid times within each example, then average examples. Action targets use the training pipeline's normalized coordinates. We use $\beta=0.05$ and $\lambda=1$ for the proposed method. The reconstruction control omits the head. The auxiliary gradient flows through the mean into the shared encoder. The state encoder never receives the action as an input.
+
+\subsection{What the objective encourages}
+Write $U=\mu_\phi(X)$ for the state mean and define a conditional model $p_\psi(a\mid u)=\mathcal N(g_\psi(u),\sigma_a^2 I)$ with fixed variance. For a continuous action model with finite entropies, nonnegativity of conditional KL gives the variational bound \cite{poole}
+\begin{align}
+ I(U;A)&\geq h(A)+\E\log p_\psi(A\mid U)\\
+ &=C-\tfrac{1}{2\sigma_a^2}\E\Vert A-g_\psi(U)\Vert^2.
+\end{align}
+Here $C$ is constant for a fixed action distribution. This interpretation motivates squared error. It is approximate for gripper commands with discrete mass. Moreover, the best squared-error predictor estimates a conditional mean, which may obscure multiple valid actions. The bound concerns the raw action target. The final estimator uses a compressed action representation, so the bound gives no monotonicity guarantee for rankings or success.
+
+\subsection{From embeddings to a training subset}
+We train a separate reconstruction VAE on actions and use its six-dimensional mean $w_i$ together with the state mean $u_i$ for each sampled transition $i$. Following DemInf, we use a local Kraskov--St\"ogbauer--Grassberger (KSG) statistic \cite{ksg,deminf}. In a shuffled batch the joint distance is
+\begin{equation}
+ d_{ij}=\max\{\Vert u_i-u_j\Vert_2,\Vert w_i-w_j\Vert_2\}.
+\end{equation}
+Let $\rho_{ik}$ be the distance to the $k$th other neighbor. In each marginal space, count points strictly inside this radius, including the query itself, to obtain $n^u_{ik},n^w_{ik}$. With $\mathcal K=\{5,6,7\}$, the implemented relative score is
+\begin{equation}
+ c_i=-\frac{1}{3}\sum_{k\in\mathcal K}
+  [\psi_0(n^u_{ik})+\psi_0(n^w_{ik})],
+\end{equation}
+where $\psi_0$ is the digamma function. We omit terms constant across queries. Four shuffled passes use batches of 1,024 transitions. We clip scores at the first and 99th percentiles, standardize them and average within each trajectory. Ranking the averages yields the top $m$ identifiers. This score depends on the sample pool and batch construction. Its absolute magnitude has no calibrated interpretation across runs.
+
+\subsection{Downstream policy}
+A fresh BC network fits the selected state--action pairs by squared error. It has no access to $u_i$, $w_i$, the auxiliary prediction or the curator's history. The learner's input and inference cost are fixed across groups. Increasing $H$ does enlarge the input and reconstruction layers of the offline VAE, which is why we report head effects at fixed $H$ separately.
+
+\section{Experimental Design}
+\subsection{Data and protocol}
+We use Can and Square from the RoboMimic multi-human datasets \cite{robo}. Can requires picking a can and placing it in a designated bin. Square requires fitting a square nut over a peg. The fixed split for each task contains 270 training and 30 validation trajectories. State inputs include the end-effector position and quaternion, gripper state and object features. We standardize pose and object features, leave the gripper state unscaled, standardize action displacements and use bounded scaling for the gripper command.
+
+The dataset groups operators into three proficiency levels, encoded as 1 (worse), 2 (okay) and 3 (better). We calculate Pearson correlation $r$ between trajectory score and this code across all 270 training demonstrations. The coding assumes equally spaced levels. We also measure the mean code $Q_m$ of the top $m$ demonstrations. Both metrics describe agreement with an operator-level proxy. Neither supplies supervision to the ranking model.
+
+\begin{table*}[t]
+\centering
+\caption{Main experiment. The two tasks use identical budgets. Each cell summarizes three training seeds. Success and its sample standard deviation are percentages. $Q_{135}$ is mean operator proficiency among retained demonstrations. The last column gives success changes in percentage points relative to the no-head control at the same history length.}
+\label{tab:main}
+\begin{tabular}{llccccc}
+\toprule
+Task & Curator & Score $r$ & $Q_{135}$ & Wins out of 200 per seed & Success (\%) & Paired gain (pp)\\
+\midrule
+Can & H1 & $0.419\pm0.016$ & 2.304 & 126, 127, 141 & $65.67\pm4.19$ & ---\\
+& H1+ & $0.458\pm0.035$ & 2.286 & 150, 128, 126 & $67.33\pm6.66$ & $+1.67$\\
+& H4 & $0.397\pm0.027$ & 2.291 & 114, 115, 143 & $62.00\pm8.23$ & ---\\
+& H4+ & $\mathbf{0.483}\pm0.036$ & 2.279 & 133, 131, 151 & $\mathbf{69.17}\pm5.51$ & $+7.17$\\
+\midrule
+Square & H1 & $0.412\pm0.018$ & 2.212 & 46, 42, 41 & $21.50\pm1.32$ & ---\\
+& H1+ & $0.458\pm0.010$ & 2.272 & 33, 34, 52 & $19.83\pm5.35$ & $-1.67$\\
+& H4 & $0.394\pm0.010$ & 2.222 & 38, 44, 49 & $21.83\pm2.75$ & ---\\
+& H4+ & $\mathbf{0.459}\pm0.023$ & 2.279 & 46, 40, 47 & $\mathbf{22.17}\pm1.89$ & $+0.33$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{success.pdf}
+\caption{\textbf{Closed-loop comparison under a common state policy.} Left and center, each gray segment links a pair of policies trained with the same seed. Dark segments connect mean success rates. The two tasks use different scales. Right, circles give individual changes in percentage points and diamonds show means. Among these pairs, only Can H4 improves for all three seeds.}
+\label{fig:success}
+\end{figure*}
+
+\subsection{Factorial comparison}
+The primary experiment crosses history $H\in\{1,4\}$ with presence of the action head, denoted by $+$. H1 instantiates the single-state DemInf reference in our pipeline. H4 is the reconstruction control for the full H4+ method. H1+ tests whether predicting actions without temporal context suffices. Within each task and seed all four groups share the action encoder. We keep $m=135$ in every primary policy run. Our primary contrasts are H4+ versus H4 for the auxiliary objective and H4+ versus H1 for the combined modification.
+
+The state and action VAEs use two hidden layers of width 512 in each encoder and decoder. Each VAE receives 50,000 updates. The single-frame BC network has two 512-unit hidden layers with dropout 0.5 and predicts one seven-dimensional action. We evaluate the 100,000-step checkpoint. Both training stages use Adam, learning rate $10^{-4}$ and batch size 256. We reuse the initial seed-1 runs and complete the same design with seeds 2 and 3. The experiments were exploratory, with seed 1 also used during method development.
+
+Each of the $2\times 4\times 3=24$ policies runs for 200 episodes of at most 400 steps. An episode succeeds if the simulator reports success at any step. We set the NumPy seed to $10{,}000+e$ before reset for episode $e$. We did not save a common initial-state bank, so the pairing unit for inference is the training seed. We report the mean and sample standard deviation across seeds and show individual paired changes. The 4,800 episodes measure the performance of 24 policies and do not constitute 4,800 independent training runs. Across the primary experiment and the extensions below, we evaluate 75 distinct policies in 15,000 episodes. Appendix~\ref{ap:seeds} counts each reused policy once. Separate pilot checks appear in Appendix~\ref{ap:protocol}.
+
+\subsection{Frozen-feature tests}
+We freeze each of the three independently trained encoders per condition and extract the posterior mean for all valid windows, excluding the first three steps even for H1. We standardize latent coordinates and all seven target coordinates using training statistics. We fit two independent readouts. The first is ordinary least squares (OLS) with intercept. The second is a new ReLU network with two 512-unit hidden layers trained with Adam for 5,000 updates at $10^{-4}$ and batch size 256. It shares no weights with the curator. We average its errors over three readout seeds before comparing trajectories.
+
+We average squared error over coordinates and time within each validation trajectory, weight the 30 trajectories equally, then average over encoder seeds. We report changes relative to the mean control error. We pair encoders by training seed and treat different readout initializations as repeated measurements of the same representation.
+
+\section{Results}
+\subsection{Does a longer window suffice?}
+We first tested Can with a fixed training seed and varied both state history and action horizon. In order of (history, horizon), success was 63\% for $(1,1)$, 57\% for $(4,1)$, 55\% for $(1,4)$ and 42\% for $(4,4)$. The BC policy remained single-step. The first two conditions are the seed-1 controls in Table~\ref{tab:main}. Based on this exploration, we fixed the action horizon to one for the subsequent experiments.
+
+On Can, four ordered states reduced raw action prediction error by 39.8, 43.2 and 39.6\% over four copies of the current state. Permuting the previous three frames while keeping the current frame last reduced the advantage of ordered inputs to 4.3, 4.9 and 0.7\%. For frozen reconstruction encoders, H1 to H4 reduced MLP error only from 0.473 to 0.467. The two probe families have different input dimensions, so this gap cannot quantify information loss.
+
+\subsection{Does the auxiliary loss improve action readout?}
+\begin{table}[t]
+\centering
+\caption{Action prediction on validation trajectories. Mean normalized error across three encoder seeds. Change is relative to the control. Wins count encoder seeds with lower error after adding the head.}
+\label{tab:probe}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Task & Probe & Base & Head & Change & Wins\\
+\midrule
+\tableinput{readouts.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+At H4, both readouts improve in every encoder seed on both tasks (Table~\ref{tab:probe}). The MLP error falls by 27.8\% on Can and 15.7\% on Square. Individual seed reductions range from 23.0 to 32.5\% and from 12.7 to 20.9\%, respectively. A linear model also benefits, although it cannot reproduce the hidden layer of the discarded action head.
+
+At H1 the readouts disagree for every seed. The linear fit improves, yet MLP error rises by 28.6\% on Can and 21.4\% on Square. This reversal limits what either readout tells us alone. A change in how easily a fitted model recovers an action need not imply a change in the information available to an unrestricted predictor.
+
+\subsection{Do rankings translate to policy gains?}
+Adding the head increases correlation with operator proficiency in all 12 task--history--seed comparisons. The largest mean increase occurs on Can H4, from 0.397 to 0.483 (Table~\ref{tab:main}). On Square the corresponding increase is from 0.394 to 0.459. Because these comparisons reuse demonstrations, the sign count is descriptive.
+
+Figure~\ref{fig:success} reveals a narrower policy benefit. On Can the H4 changes are $+9.5,+8.0,+4.0$ pp. The mean of $+7.17$ pp has an exploratory paired Student-$t$ interval of $[+0.10,+14.23]$ pp at 95\% confidence with two degrees of freedom. With three seeds this interval depends strongly on distributional assumptions. Relative to H1, H4+ gains $+3.5,+2.0,+5.0$ pp. The smaller combined gain reflects the weaker H4 starting point. H1+ alone changes success by $+12.0,+0.5,-7.5$ pp, making the initial 75\% result a poor summary of that condition.
+
+On Square, H4+ changes success by $+4,-2,-1$ pp relative to H4. Across all three seeds this amounts to two more successes in 600 episodes. Compared with H1, the mean advantage is 0.67 pp. The evidence does not resolve a reliable Square policy gain. The single-frame head even reduces mean success while improving score correlation.
+
+\subsection{Which trajectories change at the cutoff?}
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{retention.pdf}
+\caption{\textbf{Filtering curves on RoboMimic, following the evaluation in Fig.~4 of \citet{deminf}.} Left and center, we remove the lowest-scoring trajectories one at a time. Lines show mean retained proficiency over three training seeds. Shading indicates one sample standard deviation. The oracle sorts by proficiency, and uniform random selection has the full-set mean in expectation. Right, the paired gain from adding action supervision at H4. Vertical lines mark the primary cutoff. The additional Can policy test at 54 retained demonstrations corresponds to 216 filtered.}
+\label{fig:ret}
+\end{figure*}
+For each task and seed, let $A_m$ and $B_m$ denote the selected sets with and without the head at fixed history. For operator code $q_i$, the change in retained proficiency obeys
+\begin{equation}
+ \Delta Q_m=\frac{\sum_{i\in A_m\setminus B_m}q_i-
+ \sum_{i\in B_m\setminus A_m}q_i}{m}.
+\end{equation}
+Reordering within either side of the cutoff can alter $r$ while leaving this expression unchanged. We verified the recorded selections against all 24 score rankings and recomputed the rankings after each removal down to 27 retained demonstrations. We tracked individual exchanges at seven budgets from 20\% to 80\% retention.
+
+On Can H4 the head replaces 16, 16 and 10 of the 135 selected trajectories. The net changes in the sums of proficiency codes are $+1,-5,-1$. Hence mean retained proficiency falls by 0.012 despite higher success for every seed. At 20\% retention the corresponding mean proficiency gain is 0.210 (Fig.~\ref{fig:ret}). The top of the ranking improves more clearly than the half retained for training. On Square H4, swaps of 13, 13 and 11 trajectories raise the summed codes by $4,10,9$. Proficiency rises by 0.057 on average even though policy gains are inconsistent.
+
+For comparison, changing the training seed at H4 exchanges 11 Can trajectories on average without the head and 13 with it. On Square the averages are 8.3 and 10.7. Thus ordinary seed variation can move nearly as many examples across the cutoff as changing the objective.
+
+\subsection{Does a tighter budget favor action supervision?}
+We trained nine additional Can policies on the top 54 demonstrations (20\%), using the same rankings and update budget. The quality advantage at this cutoff did not carry through to success. H1, H4 and H4+ achieved 42.17\%, 47.17\% and 46.67\%, respectively. Relative to H4, the head changed success by $+1.0,+4.5,-7.0$ pp. Relative to H1, H4+ gained 4.50 pp on average, but H4 alone gained 5.00 pp. Crediting the entire difference to action supervision would therefore be misleading.
+
+\section{History and Supervision Strength}
+\subsection{Why use four states?}
+\begin{table}[t]
+\centering
+\caption{Can history ablation at 50\% retention. Success is mean $\pm$ sample SD in percent. Gain is in pp. The last column gives MLP probe error for the supervised encoder on a common time range.}
+\label{tab:hist}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$H$ & Base & Head & Gain & MSE\\
+\midrule
+\tableinput{history_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+We added H2 and H8 on Can, each with and without supervision over three seeds. For Table~\ref{tab:hist} alone, all probes exclude the first seven steps to give every window the same valid targets. Policies still use all eligible steps.
+
+H4 gave the highest supervised mean success and lowest nonlinear probe error. H2 reached a higher correlation than H4 (0.490 versus 0.483), yet succeeded 14.50 pp less often. H8 performed worse than H4 on both probe error and success. These observations support four states for Can. We did not tune the window on Square.
+
+\subsection{Does additional capacity suffice?}
+At Can seed 1, widening the H4 latent from 12 to 24 raised $r$ from 0.416 to 0.444 but lowered success from 57\% to 43\%. H4+ reached 66.5\% at width 12. Width also changes KSG geometry, so this test cannot isolate capacity.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.985\textwidth]{sensitivity.pdf}
+\caption{\textbf{Sensitivity to the action prediction weight.} Each point summarizes three seeds at a fixed history of four states. Shading spans one sample standard deviation. The dashed line is the head-free control, the orange diamond is the primary setting, and horizontal spacing is categorical. (a) Validation state reconstruction error. (b) Held-out MLP action prediction error. (c) Correlation with operator proficiency. (d) Closed-loop success. The tasks use different vertical scales.}
+\label{fig:weight}
+\end{figure*}
+\subsection{Can one weight serve both tasks?}
+We varied $\lambda$ in Eq.~\eqref{eq:obj} on both tasks at H4. The sweep covers seven settings and three seeds per task. We reused the twelve primary H4 policies and four Can pilot policies, then trained 26 additional policies. The zero setting omits the head. The primary comparison remains at $\lambda=1$. We treat the best observed points as exploratory because the same training seeds informed the search and the comparison.
+
+\begin{table}[t]
+\centering
+\caption{H4 weight sensitivity. Success (\%) across three seeds and paired mean change $\Delta$ (pp) from $\lambda=1$. Zero denotes the head-free model.}
+\label{tab:weight}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Can}&\multicolumn{2}{c}{Square}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$\lambda$ & Success & $\Delta$ & Success & $\Delta$\\
+\midrule
+\tableinput{weight_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two tasks respond differently to strong supervision (Fig.~\ref{fig:weight}, Table~\ref{tab:weight}). On Can, moving from one to ten changes success by $+1.0,+9.5,+0.5$ pp. The middle seed accounts for most of the mean gain. On Square, the corresponding changes are $-1.5,-0.5,-2.5$ pp. The highest observed means occur at ten for Can and 0.1 for Square. On Square, the entire 1.50 pp advantage of 0.1 over the head-free control comes from seed 1. Seeds 2 and 3 tie the control exactly. On Can, ten is the upper boundary of the sweep. Three seeds provide limited evidence about either maximum.
+
+Can seed 1 favored five over one (72.0 versus 66.5\%), but five trails one by 1.17 pp across seeds. A separate H1 pilot favored one over five (75 versus 60\%). Neither pilot reliably predicts the best three-seed H4 setting.
+
+\subsection{Reconstruction and action prediction diverge}
+To compare the loss scales, we measure the fraction of the logged validation objective due to action prediction at the final VAE checkpoint,
+\begin{equation}
+ f_{\rm act}=\frac{\lambda\bar A}{\bar R+0.05\bar K+\lambda\bar A},
+\end{equation}
+where $\bar A$ is mean squared action distance and bars denote validation averages. We compute the ratio per seed and average the ratios. These fractions measure loss magnitude, not gradient norms (Appendix~\ref{ap:loss}).
+
+At weight one, the action term contributes 47.8\% on Can and 70.0\% on Square. At ten, these fractions reach 88.9\% and 93.7\%. From the head-free control to ten, validation reconstruction error rises from 1.877 to 3.116 on Can and from 0.802 to 2.878 on Square. Meanwhile, the linear probe error falls from 0.725 to 0.411 and from 0.854 to 0.587. The nonlinear probe changes little between five and ten on Square (MSE 0.428 at both weights to three decimals). Reconstruction and action recovery thus favor different weights.
+
+Square exposes the consequence for selection. From one to ten, Pearson correlation rises from 0.459 to 0.478 and Spearman correlation from 0.459 to 0.490. On average 13 of 135 trajectories change (Appendix~\ref{ap:sets}). Mean retained proficiency increases from 2.279 to 2.346 while policy success falls by 1.50 pp. On Can the same change raises Pearson correlation from 0.483 to 0.504 and success by 3.67 pp. These contrasting outcomes provide little support for attributing weak Square performance to insufficient action supervision.
+
+\section{Additional Evidence and Limitations}
+
+\subsection{Reproduction context}
+Separate seed-1 checks used 200 episodes per policy. For all data, a random half and the DemInf half, success was 56, 57 and 68.5\% on Can and 13.5, 7 and 20\% on Square, respectively. Their scoring and reset protocols differed from the main experiment, so we exclude them from paired estimates.
+
+Can image scoring gave $r=0.517$ on 270 demonstrations after 100,000 updates per VAE (16 microbatches of 16 per update). We did not evaluate image policies. The image-policy results of \citet{deminf} therefore supply no direct numerical baseline.
+
+\subsection{Alternative ways to change the subset}
+In offline tests (Appendix~\ref{ap:diagnostics}), capping low-motion segments changed at most one of 135 selected trajectories across three thresholds on either task. Selecting for coverage among the top 203 reduced nearest-frame distance by 12.6\% on Can and 17.6\% on Square but lowered mean proficiency by 0.230 and 0.200. Coverage used interleaved frames in the same latent space. Neither test measured policy success.
+
+\subsection{What can the policy use?}
+Only the selected identifiers connect curator and learner. On Square, recent motion might distinguish similar poses requiring different actions. A single-state learner cannot recover that context from the discarded features. Testing a history-aware policy on exactly the same subsets would separate this hypothesis from changes in selection.
+
+\subsection{Scope}
+The study covers two simulated tasks, one policy family and three seeds including the development seed. Only Can has additional window and budget tests. Zero padding may reveal episode position. Cross-fitting could reduce bias from scoring the same demonstrations used to train the encoder. A next test would compare a training-only loss-balancing rule with $\lambda=1$ on new seeds. The validation loss fractions motivate this test without establishing its benefit.
+
+\section{Conclusion}
+Predicting actions from four states improved independent action readout on both tasks. At the primary weight and budget, Can success rose by 3.50 pp over single-state DemInf and 7.17 pp over the four-state control. The benefit over the latter disappeared at 20\% retention. Stronger supervision further improved Can success at the upper end of the sweep but reduced Square success despite better proficiency scores. These results make the learner, task and selection budget central to evaluating a curator.
+\clearpage
+\bibliographystyle{plainnat}
+\flushcolsend
+\bibliography{references}
+\onecolumn
+\input{appendix/body}
+\end{document}

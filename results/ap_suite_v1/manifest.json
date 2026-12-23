@@ -1,0 +1,65 @@
+{
+  "encoders": {
+    "can_1_base": "results/can_temporal_seed1/vae_s1/50000",
+    "can_1_aux": "results/predictive_cross_seed1/can_1_aux/vae/50000",
+    "can_4_base": "results/can_temporal_seed1/vae_s4/50000",
+    "can_4_aux": "results/can_predictive_seed1/vae_aux12/50000",
+    "square_1_base": "results/predictive_cross_seed1/square_1_base/vae/50000",
+    "square_1_aux": "results/predictive_cross_seed1/square_1_aux/vae/50000",
+    "square_4_base": "results/predictive_cross_seed1/square_4_base/vae/50000",
+    "square_4_aux": "results/predictive_cross_seed1/square_4_aux/vae/50000"
+  },
+  "seed1": {
+    "can_1_base": "results/can_temporal_seed1/h1k1",
+    "can_1_aux": "results/predictive_cross_seed1/can_1_aux",
+    "can_4_base": "results/can_temporal_seed1/h4k1",
+    "can_4_aux": "results/can_predictive_seed1/aux12",
+    "square_1_base": "results/predictive_cross_seed1/square_1_base",
+    "square_1_aux": "results/predictive_cross_seed1/square_1_aux",
+    "square_4_base": "results/predictive_cross_seed1/square_4_base",
+    "square_4_aux": "results/predictive_cross_seed1/square_4_aux"
+  },
+  "probe_seeds": [
+    1,
+    2,
+    3
+  ],
+  "probe_steps": 5000,
+  "probe_exclude_first": 3,
+  "training_seeds": [
+    2,
+    3
+  ],
+  "lambdas": [
+    0,
+    0.1,
+    0.5,
+    1,
+    2,
+    5
+  ],
+  "lambda_seed": 1,
+  "vae_steps": 50000,
+  "bc_steps": 100000,
+  "eval_episodes": 200,
+  "reset_seed": "10000+episode",
+  "horizon": 400,
+  "retain": 135,
+  "ksg": [
+    5,
+    6,
+    7
+  ],
+  "batch": 256,
+  "ksg_batch": 1024,
+  "passes": 4,
+  "aux_width": 128,
+  "beta": 0.05,
+  "lr": 0.0001,
+  "training_action_vae": "one per task and seed, shared across paired groups; Can seed1 uses can_temporal_seed1/vae_a1/50000",
+  "lambda_zero": "auxiliary head retained; weight 0",
+  "probe_target": "train standardized actions, first three excluded, trajectory macro mean",
+  "interval": "paired seed differences: approximate 95% Student t, df=2; exploratory",
+  "square_bins": "time thirds, not semantic phases",
+  "seed1_note": "prior Can temporal and Square cross comparison; exclude earlier nonmatched baselines"
+}

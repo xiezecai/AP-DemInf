@@ -1,0 +1,82 @@
+{
+  "2_can_1_base": {
+    "successes": 127,
+    "episodes": 200,
+    "rate": 0.635
+  },
+  "2_can_1_aux": {
+    "successes": 128,
+    "episodes": 200,
+    "rate": 0.64
+  },
+  "2_can_4_base": {
+    "successes": 115,
+    "episodes": 200,
+    "rate": 0.575
+  },
+  "2_can_4_aux": {
+    "successes": 131,
+    "episodes": 200,
+    "rate": 0.655
+  },
+  "2_square_1_base": {
+    "successes": 42,
+    "episodes": 200,
+    "rate": 0.21
+  },
+  "2_square_1_aux": {
+    "successes": 34,
+    "episodes": 200,
+    "rate": 0.17
+  },
+  "2_square_4_base": {
+    "successes": 44,
+    "episodes": 200,
+    "rate": 0.22
+  },
+  "2_square_4_aux": {
+    "successes": 40,
+    "episodes": 200,
+    "rate": 0.2
+  },
+  "3_can_1_base": {
+    "successes": 141,
+    "episodes": 200,
+    "rate": 0.705
+  },
+  "3_can_1_aux": {
+    "successes": 126,
+    "episodes": 200,
+    "rate": 0.63
+  },
+  "3_can_4_base": {
+    "successes": 143,
+    "episodes": 200,
+    "rate": 0.715
+  },
+  "3_can_4_aux": {
+    "successes": 151,
+    "episodes": 200,
+    "rate": 0.755
+  },
+  "3_square_1_base": {
+    "successes": 41,
+    "episodes": 200,
+    "rate": 0.205
+  },
+  "3_square_1_aux": {
+    "successes": 52,
+    "episodes": 200,
+    "rate": 0.26
+  },
+  "3_square_4_base": {
+    "successes": 49,
+    "episodes": 200,
+    "rate": 0.245
+  },
+  "3_square_4_aux": {
+    "successes": 47,
+    "episodes": 200,
+    "rate": 0.235
+  }
+}

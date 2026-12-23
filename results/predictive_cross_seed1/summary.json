@@ -1,0 +1,42 @@
+{
+  "can_1_base": {
+    "successes": 126,
+    "episodes": 200,
+    "rate": 0.63
+  },
+  "can_4_base": {
+    "successes": 114,
+    "episodes": 200,
+    "rate": 0.57
+  },
+  "can_4_aux": {
+    "successes": 133,
+    "episodes": 200,
+    "rate": 0.665
+  },
+  "can_1_aux": {
+    "successes": 150,
+    "episodes": 200,
+    "rate": 0.75
+  },
+  "square_1_base": {
+    "successes": 46,
+    "episodes": 200,
+    "rate": 0.23
+  },
+  "square_1_aux": {
+    "successes": 33,
+    "episodes": 200,
+    "rate": 0.165
+  },
+  "square_4_base": {
+    "successes": 38,
+    "episodes": 200,
+    "rate": 0.19
+  },
+  "square_4_aux": {
+    "successes": 46,
+    "episodes": 200,
+    "rate": 0.23
+  }
+}

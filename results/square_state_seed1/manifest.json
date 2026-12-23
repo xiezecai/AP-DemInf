@@ -1,0 +1,27 @@
+{
+  "seed": 1,
+  "vae_steps": 50000,
+  "vae_beta": 0.05,
+  "z_state": 12,
+  "z_action": 6,
+  "batch": 256,
+  "learning_rate": 0.0001,
+  "ksg_k": [
+    5,
+    6,
+    7
+  ],
+  "ksg_batch": 1024,
+  "ksg_passes": 4,
+  "discard_fraction": 0,
+  "bc_steps": 100000,
+  "bc_mlp": [
+    512,
+    512
+  ],
+  "bc_ensemble": 1,
+  "eval_episodes": 200,
+  "horizon": 400,
+  "eval_reset_seed": "10000 + episode_index",
+  "note": "State BC extension; paper downstream uses image BC. Single seed requested."
+}

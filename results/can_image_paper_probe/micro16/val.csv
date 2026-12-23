@@ -1,0 +1,2 @@
+train/kl_loss,train/loss,train/recon_loss/observation.image.agent,train/recon_loss/observation.state,train/recon_loss/total,train/lr,val/can_mh/kl_loss,val/can_mh/loss,val/can_mh/recon_loss/observation.image.agent,val/can_mh/recon_loss/observation.state,val/can_mh/recon_loss/total,step
+0.18100688,16.84539,8.253394,8.590187,16.843582,0.0001,0.179857,13.720633,6.0662704,7.652563,13.718834,5

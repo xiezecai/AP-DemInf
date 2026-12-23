@@ -1,0 +1,9 @@
+{
+  "relative_macro_improvement": 0.014270311224475751,
+  "paired_mse_reduction": 0.00685372402270635,
+  "bootstrap_95ci": [
+    -0.010788818560540677,
+    0.029136856558422238
+  ],
+  "note": "CI conditional on fixed trained models; does not measure training-seed uncertainty"
+}

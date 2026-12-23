@@ -1,0 +1,20 @@
+{
+  "current_repeated": {
+    "relative_macro_improvement": 0.39777286759565245,
+    "paired_mse_reduction": 0.1713451730708281,
+    "bootstrap_95ci": [
+      0.12885764836023253,
+      0.21446815618624288
+    ],
+    "note": "trajectory bootstrap; conditional on one trained seed"
+  },
+  "history_shuffled": {
+    "relative_macro_improvement": 0.04316273171315321,
+    "paired_mse_reduction": 0.011702209711074829,
+    "bootstrap_95ci": [
+      0.007242413461208344,
+      0.01626952060187856
+    ],
+    "note": "trajectory bootstrap; conditional on one trained seed"
+  }
+}

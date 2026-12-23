@@ -1,0 +1,1209 @@
+{
+  "checkpoint": 100000,
+  "seed": 2,
+  "horizon": 400,
+  "episodes": 200,
+  "success_rate": 0.21,
+  "trials": [
+    {
+      "episode": 0,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 1,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 2,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 3,
+      "success": true,
+      "length": 400,
+      "reward": 47.0
+    },
+    {
+      "episode": 4,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 5,
+      "success": true,
+      "length": 400,
+      "reward": 240.0
+    },
+    {
+      "episode": 6,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 7,
+      "success": true,
+      "length": 400,
+      "reward": 203.0
+    },
+    {
+      "episode": 8,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 9,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 10,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 11,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 12,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 13,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 14,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 15,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 16,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 17,
+      "success": true,
+      "length": 400,
+      "reward": 247.0
+    },
+    {
+      "episode": 18,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 19,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 20,
+      "success": true,
+      "length": 400,
+      "reward": 164.0
+    },
+    {
+      "episode": 21,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 22,
+      "success": true,
+      "length": 400,
+      "reward": 137.0
+    },
+    {
+      "episode": 23,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 24,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 25,
+      "success": true,
+      "length": 400,
+      "reward": 254.0
+    },
+    {
+      "episode": 26,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 27,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 28,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 29,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 30,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 31,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 32,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 33,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 34,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 35,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 36,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 37,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 38,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 39,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 40,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 41,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 42,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 43,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 44,
+      "success": true,
+      "length": 400,
+      "reward": 62.0
+    },
+    {
+      "episode": 45,
+      "success": true,
+      "length": 400,
+      "reward": 184.0
+    },
+    {
+      "episode": 46,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 47,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 48,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 49,
+      "success": true,
+      "length": 400,
+      "reward": 192.0
+    },
+    {
+      "episode": 50,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 51,
+      "success": true,
+      "length": 400,
+      "reward": 215.0
+    },
+    {
+      "episode": 52,
+      "success": true,
+      "length": 400,
+      "reward": 116.0
+    },
+    {
+      "episode": 53,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 54,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 55,
+      "success": true,
+      "length": 400,
+      "reward": 184.0
+    },
+    {
+      "episode": 56,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 57,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 58,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 59,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 60,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 61,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 62,
+      "success": true,
+      "length": 400,
+      "reward": 54.0
+    },
+    {
+      "episode": 63,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 64,
+      "success": true,
+      "length": 400,
+      "reward": 250.0
+    },
+    {
+      "episode": 65,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 66,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 67,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 68,
+      "success": true,
+      "length": 400,
+      "reward": 115.0
+    },
+    {
+      "episode": 69,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 70,
+      "success": true,
+      "length": 400,
+      "reward": 169.0
+    },
+    {
+      "episode": 71,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 72,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 73,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 74,
+      "success": true,
+      "length": 400,
+      "reward": 37.0
+    },
+    {
+      "episode": 75,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 76,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 77,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 78,
+      "success": true,
+      "length": 400,
+      "reward": 256.0
+    },
+    {
+      "episode": 79,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 80,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 81,
+      "success": true,
+      "length": 400,
+      "reward": 52.0
+    },
+    {
+      "episode": 82,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 83,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 84,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 85,
+      "success": true,
+      "length": 400,
+      "reward": 169.0
+    },
+    {
+      "episode": 86,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 87,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 88,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 89,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 90,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 91,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 92,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 93,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 94,
+      "success": true,
+      "length": 400,
+      "reward": 195.0
+    },
+    {
+      "episode": 95,
+      "success": true,
+      "length": 400,
+      "reward": 251.0
+    },
+    {
+      "episode": 96,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 97,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 98,
+      "success": true,
+      "length": 400,
+      "reward": 215.0
+    },
+    {
+      "episode": 99,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 100,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 101,
+      "success": true,
+      "length": 400,
+      "reward": 143.0
+    },
+    {
+      "episode": 102,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 103,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 104,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 105,
+      "success": true,
+      "length": 400,
+      "reward": 236.0
+    },
+    {
+      "episode": 106,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 107,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 108,
+      "success": true,
+      "length": 400,
+      "reward": 201.0
+    },
+    {
+      "episode": 109,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 110,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 111,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 112,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 113,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 114,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 115,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 116,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 117,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 118,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 119,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 120,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 121,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 122,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 123,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 124,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 125,
+      "success": true,
+      "length": 400,
+      "reward": 79.0
+    },
+    {
+      "episode": 126,
+      "success": true,
+      "length": 400,
+      "reward": 72.0
+    },
+    {
+      "episode": 127,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 128,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 129,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 130,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 131,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 132,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 133,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 134,
+      "success": true,
+      "length": 400,
+      "reward": 87.0
+    },
+    {
+      "episode": 135,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 136,
+      "success": true,
+      "length": 400,
+      "reward": 221.0
+    },
+    {
+      "episode": 137,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 138,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 139,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 140,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 141,
+      "success": true,
+      "length": 400,
+      "reward": 187.0
+    },
+    {
+      "episode": 142,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 143,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 144,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 145,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 146,
+      "success": true,
+      "length": 400,
+      "reward": 283.0
+    },
+    {
+      "episode": 147,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 148,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 149,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 150,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 151,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 152,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 153,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 154,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 155,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 156,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 157,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 158,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 159,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 160,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 161,
+      "success": true,
+      "length": 400,
+      "reward": 86.0
+    },
+    {
+      "episode": 162,
+      "success": true,
+      "length": 400,
+      "reward": 248.0
+    },
+    {
+      "episode": 163,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 164,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 165,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 166,
+      "success": true,
+      "length": 400,
+      "reward": 187.0
+    },
+    {
+      "episode": 167,
+      "success": true,
+      "length": 400,
+      "reward": 225.0
+    },
+    {
+      "episode": 168,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 169,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 170,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 171,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 172,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 173,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 174,
+      "success": true,
+      "length": 400,
+      "reward": 239.0
+    },
+    {
+      "episode": 175,
+      "success": true,
+      "length": 400,
+      "reward": 121.0
+    },
+    {
+      "episode": 176,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 177,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 178,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 179,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 180,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 181,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 182,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 183,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 184,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 185,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 186,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 187,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 188,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 189,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 190,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 191,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 192,
+      "success": true,
+      "length": 400,
+      "reward": 216.0
+    },
+    {
+      "episode": 193,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 194,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 195,
+      "success": true,
+      "length": 400,
+      "reward": 226.0
+    },
+    {
+      "episode": 196,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 197,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 198,
+      "success": false,
+      "length": 400,
+      "reward": 0.0
+    },
+    {
+      "episode": 199,
+      "success": true,
+      "length": 400,
+      "reward": 193.0
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "can": {
+    "episodes": 270,
+    "minimum_frame_coverage": 1.0,
+    "settings": [
+      {
+        "quantile": 10,
+        "thresholds": [
+          0.0011820782708241906,
+          0.0018203821332962188,
+          2.2919725330659835e-06,
+          0.0015933241092017103
+        ],
+        "episodes_with_pause": 4,
+        "median_pause_ratio": 0.0,
+        "original_vs_frame_mean_exchanges": 0,
+        "score_pause_spearman": -0.0467334711634344,
+        "within_quality": {
+          "1": 0.02562806359472958,
+          "2": -0.10090042647987871,
+          "3": null
+        },
+        "alternatives": {
+          "original": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999713454383613
+          },
+          "frame_mean": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999999999999998
+          },
+          "capped": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999853678834185
+          },
+          "uniform_stride4": {
+            "exchanged_vs_frame_mean": 7,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9900989344465935
+          },
+          "repeat2": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999890259125639
+          },
+          "repeat4": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999823195257974
+          }
+        }
+      },
+      {
+        "quantile": 20,
+        "thresholds": [
+          0.0019461134666656998,
+          0.0029254785902690173,
+          5.633610381403087e-06,
+          0.002393679059348175
+        ],
+        "episodes_with_pause": 52,
+        "median_pause_ratio": 0.0,
+        "original_vs_frame_mean_exchanges": 0,
+        "score_pause_spearman": 0.014674347238106537,
+        "within_quality": {
+          "1": 0.2812014413807515,
+          "2": -0.003195701033570315,
+          "3": 0.13422941401228697
+        },
+        "alternatives": {
+          "original": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999713454383613
+          },
+          "frame_mean": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999999999999998
+          },
+          "capped": {
+            "exchanged_vs_frame_mean": 1,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9996244423410776
+          },
+          "uniform_stride4": {
+            "exchanged_vs_frame_mean": 7,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9900989344465935
+          },
+          "repeat2": {
+            "exchanged_vs_frame_mean": 2,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9988483304907397
+          },
+          "repeat4": {
+            "exchanged_vs_frame_mean": 3,
+            "selected_quality_mean": 2.325925925925926,
+            "rank_rho": 0.9929997515588538
+          }
+        }
+      },
+      {
+        "quantile": 30,
+        "thresholds": [
+          0.0027339263418701956,
+          0.004125527524325715,
+          9.71562100953241e-06,
+          0.0032697181279954524
+        ],
+        "episodes_with_pause": 115,
+        "median_pause_ratio": 0.0,
+        "original_vs_frame_mean_exchanges": 0,
+        "score_pause_spearman": 0.04202085366209235,
+        "within_quality": {
+          "1": 0.6362609826558135,
+          "2": -0.20397430368026295,
+          "3": -0.09342524203743244
+        },
+        "alternatives": {
+          "original": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999713454383613
+          },
+          "frame_mean": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9999999999999998
+          },
+          "capped": {
+            "exchanged_vs_frame_mean": 1,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9979893033131074
+          },
+          "uniform_stride4": {
+            "exchanged_vs_frame_mean": 7,
+            "selected_quality_mean": 2.311111111111111,
+            "rank_rho": 0.9900989344465935
+          },
+          "repeat2": {
+            "exchanged_vs_frame_mean": 4,
+            "selected_quality_mean": 2.3185185185185184,
+            "rank_rho": 0.9958969106419687
+          },
+          "repeat4": {
+            "exchanged_vs_frame_mean": 8,
+            "selected_quality_mean": 2.325925925925926,
+            "rank_rho": 0.9774592244063703
+          }
+        }
+      }
+    ]
+  },
+  "square": {
+    "episodes": 270,
+    "minimum_frame_coverage": 1.0,
+    "settings": [
+      {
+        "quantile": 10,
+        "thresholds": [
+          0.0006814083400403173,
+          0.0020133344274107672,
+          2.4661636222955003e-06,
+          0.0013968770366258655
+        ],
+        "episodes_with_pause": 0,
+        "median_pause_ratio": 0.0,
+        "original_vs_frame_mean_exchanges": 0,
+        "score_pause_spearman": null,
+        "within_quality": {
+          "1": null,
+          "2": null,
+          "3": null
+        },
+        "alternatives": {
+          "original": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999987806569512
+          },
+          "frame_mean": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999999999999998
+          },
+          "capped": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999999999999998
+          },
+          "uniform_stride4": {
+            "exchanged_vs_frame_mean": 5,
+            "selected_quality_mean": 2.2814814814814817,
+            "rank_rho": 0.9911548855265503
+          },
+          "repeat2": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999999999999998
+          },
+          "repeat4": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999999999999998
+          }
+        }
+      },
+      {
+        "quantile": 20,
+        "thresholds": [
+          0.0012655462659399788,
+          0.0029023697912988447,
+          5.776584144395054e-06,
+          0.001996846829747581
+        ],
+        "episodes_with_pause": 5,
+        "median_pause_ratio": 0.0,
+        "original_vs_frame_mean_exchanges": 0,
+        "score_pause_spearman": -0.019158925588269534,
+        "within_quality": {
+          "1": 0.07599261888561859,
+          "2": -0.0877239906901972,
+          "3": -0.006120278420246316
+        },
+        "alternatives": {
+          "original": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999987806569512
+          },
+          "frame_mean": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999999999999998
+          },
+          "capped": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999975613139029
+          },
+          "uniform_stride4": {
+            "exchanged_vs_frame_mean": 5,
+            "selected_quality_mean": 2.2814814814814817,
+            "rank_rho": 0.9911548855265503
+          },
+          "repeat2": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999829291973215
+          },
+          "repeat4": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9998805043812519
+          }
+        }
+      },
+      {
+        "quantile": 30,
+        "thresholds": [
+          0.0018273445725758466,
+          0.00380553876139736,
+          1.0349259329379967e-05,
+          0.0025921054523454943
+        ],
+        "episodes_with_pause": 25,
+        "median_pause_ratio": 0.0,
+        "original_vs_frame_mean_exchanges": 0,
+        "score_pause_spearman": 0.010721026543742102,
+        "within_quality": {
+          "1": 0.26362009531887254,
+          "2": -0.05198810657364538,
+          "3": -0.005002648892156711
+        },
+        "alternatives": {
+          "original": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999987806569512
+          },
+          "frame_mean": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9999999999999998
+          },
+          "capped": {
+            "exchanged_vs_frame_mean": 1,
+            "selected_quality_mean": 2.2814814814814817,
+            "rank_rho": 0.9999658583946432
+          },
+          "uniform_stride4": {
+            "exchanged_vs_frame_mean": 5,
+            "selected_quality_mean": 2.2814814814814817,
+            "rank_rho": 0.9911548855265503
+          },
+          "repeat2": {
+            "exchanged_vs_frame_mean": 0,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9998878204395426
+          },
+          "repeat4": {
+            "exchanged_vs_frame_mean": 1,
+            "selected_quality_mean": 2.2666666666666666,
+            "rank_rho": 0.9990970764726234
+          }
+        }
+      }
+    ]
+  }
+}

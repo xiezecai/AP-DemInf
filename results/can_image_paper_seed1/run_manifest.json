@@ -1,0 +1,18 @@
+{
+  "commit": "232151defb258b5ceb0a6b62644574b57d981b58",
+  "seed": 1,
+  "logical_batch_size": 256,
+  "optimizer_updates_per_vae": 100000,
+  "image_microbatch_size": 16,
+  "gradient_accumulation_factor": 16,
+  "augmentation": [
+    0.9,
+    0.95
+  ],
+  "architecture": "unchanged author implementation",
+  "score_batch": 1024,
+  "score_passes": 4,
+  "discard_fraction": 0,
+  "resume_note": "optimizer and model RNG restored; TF input stream restarts, so resumed runs are not bitwise identical",
+  "scope": "Can MH image DemInf scoring; policy training and rollout evaluation not included"
+}

@@ -1,0 +1,18 @@
+{
+  "seed": 1,
+  "ksg_batch": 1024,
+  "passes": 4,
+  "full_dataset": true,
+  "threshold_quantiles": [
+    0.1,
+    0.2,
+    0.3
+  ],
+  "minimum_segment_frames": 10,
+  "cap_frames": 10,
+  "repeat_factors": [
+    2,
+    4
+  ],
+  "scope": "diagnostic only; no policy training; thresholds not optimized on rollout success; object-state differences are a proxy"
+}

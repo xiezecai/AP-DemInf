@@ -1,0 +1,7 @@
+* text=auto eol=lf
+results/** -text
+*.npz binary
+*.pdf binary
+*.png binary
+*.patch -text -whitespace
+paper/evidence/*.csv -text

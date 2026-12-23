@@ -1,0 +1,132 @@
+{
+    "alg": {
+        "args": [],
+        "kwargs": {
+            "aux_weight": 1.0,
+            "beta": 0.05,
+            "decoder": {
+                "args": [],
+                "kwargs": {
+                    "decoders": {
+                        "observation->state": null
+                    },
+                    "trunk": {
+                        "args": [
+                            [
+                                512,
+                                512
+                            ]
+                        ],
+                        "kwargs": {
+                            "activate_final": true
+                        },
+                        "module": "openx.networks.components.mlp",
+                        "name": "MLP"
+                    }
+                },
+                "module": "openx.networks.core",
+                "name": "MultiDecoder"
+            },
+            "encoder": {
+                "args": [],
+                "kwargs": {
+                    "encoders": {
+                        "observation->state": null
+                    },
+                    "trunk": {
+                        "args": [],
+                        "kwargs": {
+                            "flatten_time": true,
+                            "model": {
+                                "args": [
+                                    [
+                                        512,
+                                        512
+                                    ]
+                                ],
+                                "kwargs": {
+                                    "activate_final": true
+                                },
+                                "module": "openx.networks.components.mlp",
+                                "name": "MLP"
+                            }
+                        },
+                        "module": "openx.networks.core",
+                        "name": "Concatenate"
+                    }
+                },
+                "module": "openx.networks.core",
+                "name": "MultiEncoder"
+            },
+            "z_dim": 12
+        },
+        "module": "openx.algs.action_predictive_vae",
+        "name": "ActionPredictiveVAE"
+    },
+    "dataloader": {
+        "batch_size": 256,
+        "cache": false,
+        "datasets": {
+            "square_mh": {
+                "path": "DIdata/rlds_state/square/mh/robo_mimic/1.0.0",
+                "train_split": "train",
+                "transform": {
+                    "args": [],
+                    "kwargs": {},
+                    "module": "openx.data.datasets.robomimic",
+                    "name": "robomimic_dataset_transform"
+                },
+                "val_split": "val"
+            }
+        },
+        "n_action": 1,
+        "n_obs": 1,
+        "num_parallel_calls": 2,
+        "num_parallel_reads": 2,
+        "prefetch": 2,
+        "recompute_statistics": false,
+        "restrict_memory": true,
+        "shuffle_size": 10000,
+        "temporal_masks": true
+    },
+    "log_freq": 500,
+    "lr_schedule": {
+        "args": [
+            0.0001
+        ],
+        "kwargs": {},
+        "module": "optax.schedules._schedule",
+        "name": "constant_schedule"
+    },
+    "max_checkpoints": 2,
+    "optimizer": {
+        "args": [],
+        "kwargs": {},
+        "module": "optax._src.alias",
+        "name": "adam"
+    },
+    "save_freq": 5000,
+    "seed": 1,
+    "steps": 50000,
+    "structure": {
+        "action": {
+            "desired_absolute": {
+                "GRIPPER": "BOUNDS"
+            },
+            "desired_delta": {
+                "EE_EULER": "GAUSSIAN",
+                "EE_POS": "GAUSSIAN"
+            }
+        },
+        "observation": {
+            "state": {
+                "EE_POS": "GAUSSIAN",
+                "EE_QUAT": "GAUSSIAN",
+                "GRIPPER": "NONE",
+                "MISC": "GAUSSIAN"
+            }
+        }
+    },
+    "val_freq": 2500,
+    "val_steps": 25
+}

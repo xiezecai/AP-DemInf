@@ -1,0 +1,14 @@
+{
+  "seed": 1,
+  "frames_per_trajectory": 32,
+  "audit_midpoints": 31,
+  "candidate_fraction": 0.75,
+  "retain_fraction": 0.5,
+  "objective": "greedy minimization of mean nearest-frame distance in raw VAE mean latent space",
+  "gate": {
+    "minimum_mean_distance_improvement": 0.05,
+    "maximum_quality_mean_drop": 0.05,
+    "p95_must_not_increase": true
+  },
+  "note": "diagnostic gate uses human labels; no claims of fully label-free model selection; geometric audit not independent downstream validation"
+}
