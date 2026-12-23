@@ -1,59 +1,127 @@
-# AP-DemInf · 机器人示范数据筛选的复现与改进
+<h1 align="center">AP-DemInf<br>Action-Predictive State Embeddings for Robot Demonstration Curation</h1>
 
-通信信号分析期末论文 · Term Paper for Communication Signal Analysis
+<p align="center">
+  <a href="https://github.com/xiezecai">Zecai Xie</a><br>
+  <em>Term paper for Communication Signal Analysis</em>
+</p>
 
-基于 [DemInf 原论文（RSS 2025）](https://www.roboticsproceedings.org/rss21/p023.pdf) 和 [作者代码](https://github.com/jhejna/demonstration-information) 的课程实验。我们在 RoboMimic Can、Square 两个任务上，研究状态 VAE 加入动作预测监督后，筛选出的示范能否训练出更好的策略。
+<p align="center">
+  <a href="paper/AP-DemInf-Zecai-Xie.pdf"><strong>Paper (PDF)</strong></a> ·
+  <a href="paper/main.tex">LaTeX</a> ·
+  <a href="openx/algs/action_predictive_vae.py">Model</a> ·
+  <a href="#main-results">Results</a> ·
+  <a href="#reproduction">Reproduction</a>
+</p>
 
-[论文 PDF](paper/AP-DemInf-Zecai-Xie.pdf) · [LaTeX 与图表复核](paper/README.md) · [实验结果索引](results/README.md) · [复现指南](docs/REPRODUCE.md) · [主实验与早期评测记录](results/rollouts.csv) · [改进模型](openx/algs/action_predictive_vae.py) · [上游说明](docs/UPSTREAM.md)
+**Can predicting actions help a robot choose better demonstrations?** AP-DemInf trains a state encoder to predict the demonstrator’s current action from four recent states. On RoboMimic Can, this raises policy success from **62.00% to 69.17%** against a matched four-frame baseline. On Square, the gain is only **0.33 percentage points**. Both policies learn from half of the available training demonstrations.
 
-## 论文与实验
+## Architecture
 
-[AP-DemInf: Action-Predictive State Embeddings for Robot Demonstration Curation](paper/AP-DemInf-Zecai-Xie.pdf) · Zecai Xie
+![AP-DemInf architecture showing the auxiliary action prediction head during training and the demonstration scoring pipeline](paper/architecture.png)
 
-![动作预测辅助训练与轨迹筛选](paper/architecture.png)
+A robot can pass through the same pose while approaching an object and while moving away. Four consecutive states reveal the direction of motion. The auxiliary objective encourages the encoder to preserve that information.
 
-论文主实验与补充实验共覆盖 75 个策略、15,000 个评测回合。[主实验](results/ap_suite_v1/per_seed.csv)包含 24 个策略，[补充逐回合记录](paper/evidence/extra_trials.csv)包含另外 51 个策略。早期试验与这两组有重叠。
-
-- [历史长度](paper/evidence/history.csv)与[保留比例](paper/evidence/budget.csv)消融在 Can 上比较窗口和数据预算。
-- [辅助损失权重扫描](paper/evidence/per_seed.csv)覆盖两个任务、七个权重和三个种子。其中 16 个策略复用已有实验。提高权重后两任务的评分相关性均有改善，但策略收益方向不同。主结果保留 λ=1。
-
-## 方法
-
-在原有状态重建损失和 KL 散度之外，添加一个 128 维隐藏层的 MLP，用状态后验均值预测当前的七维动作。训练目标为
+1. **Learn the representation.** A [state VAE](openx/algs/action_predictive_vae.py) encodes the current state and three preceding states. A two-layer MLP predicts the seven-dimensional action from the 12-dimensional posterior mean.
+2. **Rank demonstrations.** Discard the prediction head. Use the state and action embeddings with the [DemInf mutual information estimator](scripts/quality/quality_estimators.py) to score trajectories. Keep the top 135 of 270 training demonstrations.
+3. **Train the policy.** Train a single-frame behavioral cloning (BC) policy on the selected trajectories. Only the curator uses state history.
 
 $$
-L = L_{recon} + 0.05 D_{KL} + \lambda L_{action}.
+\mathcal{L}_{\mathrm{state}} =
+\mathcal{L}_{\mathrm{rec}} + 0.05\,D_{\mathrm{KL}} + \lambda\,\mathcal{L}_{\mathrm{action}}
 $$
 
-主实验取 λ=1。辅助头只在训练时使用。评分阶段沿用 KSG，保留得分最高的 135/270 条训练轨迹。H1 表示当前帧，H4 表示含当前帧的四帧因果历史。两组均预测单步动作。下游策略统一为单帧 State BC，论文的图像 BC 不在本次策略实验范围内。
+The main experiments use $\lambda=1$. See the [comparison with DemInf](paper/comparison.pdf) and [training configuration](configs/quality/ap_suite.py).
 
-## 主要结果
+## Main results
 
-每个设置独立训练 3 个种子，每个种子评测 200 回合。表中为成功率均值 ± 样本标准差，变化以百分点计。
+**RoboMimic Multi-Human · 50% retention · 3 training seeds · 200 rollouts per policy**
 
-| 任务 | 历史 | 同窗口无辅助头 | 加入动作监督 | 变化 |
-|---|---|---:|---:|---:|
-| Can | H1 | 65.67 ± 4.19% | 67.33 ± 6.66% | +1.67 |
-| Can | H4 | 62.00 ± 8.23% | **69.17 ± 5.51%** | **+7.17** |
-| Square | H1 | 21.50 ± 1.32% | 19.83 ± 5.35% | −1.67 |
-| Square | H4 | 21.83 ± 2.75% | 22.17 ± 1.89% | +0.33 |
+Success rates are means ± sample standard deviations across training seeds. Each row compares encoders with the same history length. H1 uses the current state alone and H4 uses four consecutive states. Differences are calculated before rounding.
 
-![三种子成功率和评分相关性](results/ap_suite_v1/cross_task.png)
+| Task | History | Without action head (%) | With action head (%) | Change (pp) |
+|:-----|:-------:|------------------------:|---------------------:|------------:|
+| Can | H1 | 65.67 ± 4.19 | 67.33 ± 6.66 | +1.67 |
+| Can | H4 | 62.00 ± 8.23 | **69.17 ± 5.51** | **+7.17** |
+| Square | H1 | 21.50 ± 1.32 | 19.83 ± 5.35 | −1.67 |
+| Square | H4 | 21.83 ± 2.75 | 22.17 ± 1.89 | +0.33 |
 
-12 次同任务、同历史长度、同种子的比较中，轨迹评分与人工质量标签的相关性均有提高。Can H4 的成功率在三个种子上都提高了，Square 的策略收益有限。评分相关性不能代替仿真评测。只有三个训练种子，区间估计应谨慎解释。
+![Policy success for Can and Square across three training seeds](paper/success.png)
 
-## 快速核验
+The action head improved agreement between demonstration scores and operator proficiency in all 12 matched comparisons. Policy success improved for all three Can H4 seeds, but the effect on Square varied by seed. With three seeds, the size of the gain remains uncertain.
 
-在仓库根目录执行。下列命令不需要 GPU、原始数据或模型权重。
+[Per-seed results](results/ap_suite_v1/per_seed.csv) · [Aggregate statistics](results/ap_suite_v1/mean_sd.csv) · [Paired effects](results/ap_suite_v1/paired_seed_effects.csv)
+
+<details>
+<summary><strong>Ablations · action loss weight, history length and data budget</strong></summary>
+
+![Sensitivity of reconstruction, action prediction, score correlation and policy success to the auxiliary loss weight on Can and Square](paper/sensitivity.png)
+
+Increasing the action loss weight from 1 to 10 improved score correlation on both tasks. Mean policy success rose from 69.17% to 72.83% on Can and fell from 22.17% to 20.67% on Square. These exploratory comparisons reuse the same seeds as the main study.
+
+- [Loss weight sweep](paper/evidence/per_seed.csv) — seven weights on both tasks, with three seeds per weight.
+- [History length](paper/evidence/history.csv) — one, two, four and eight states on Can.
+- [Data budget](paper/evidence/budget.csv) — 20% and 50% retention on Can.
+- [Frozen encoder probes](paper/evidence/encoder_seeds.csv) — action prediction from held-out trajectories.
+
+</details>
+
+## Reproduction
+
+### Verify the published results on CPU
+
+Use Python 3.11. This path requires no training data, model checkpoints, simulator or GPU.
 
 ```bash
-python scripts/verify_results.py
+git clone https://github.com/xiezecai/AP-DemInf.git
+cd AP-DemInf
 python -m pip install numpy scipy matplotlib
+python scripts/verify_results.py
 MPLBACKEND=Agg python scripts/ap_analysis.py archive
 ```
 
-重算的表格和图表写入 `recomputed/`，归档结果保留在 `results/`。训练环境和数据准备见[复现指南](docs/REPRODUCE.md)。
+The first script checks the archived files and rollout counts in [results/](results/). The second rebuilds the main tables and plots in `recomputed/`.
 
-## 来源与许可
+The paper covers **75 distinct policies and 15,000 rollouts** across the main study and ablations. The [24 main policies](paper/verified.csv) and [51 additional policies](paper/evidence/extra_trials.csv) are counted once each. The archive also contains earlier pilot runs, so its totals differ.
 
-本项目基于 Joey Hejna 等人的 *Robot Data Curation with Mutual Information Estimators*，上游代码版本为 `232151defb258b5ceb0a6b62644574b57d981b58`。[MIT 许可证](LICENSE)及原作者版权声明已保留。AP-DemInf 是本课程实验使用的简称。数据、模拟器及第三方依赖遵循各自的使用条款。
+To audit the paper and regenerate its figures from the repository root, run the following in a clean checkout. These scripts update generated files under `paper/`.
+
+```bash
+cd paper
+python audit.py
+python figures.py
+python supplement.py
+python appendix/plots.py
+cd ..
+```
+
+### Train and evaluate on GPU
+
+Follow the [environment setup and simulator instructions](docs/REPRODUCE.md) for Linux or WSL2, Python 3.11, JAX with CUDA 12 and MuJoCo 2.1.0. Use the pinned [environment snapshot](docs/environment.txt) as a reference. Download the [RoboMimic Multi-Human low-dimensional datasets](https://robomimic.github.io/docs/v0.2/datasets/robomimic_v0.1.html) and place them at the following paths.
+
+```text
+DIdata/
+├── can/mh/low_dim.hdf5
+└── square/mh/low_dim.hdf5
+```
+
+From the repository root, convert both datasets and run the main study.
+
+```bash
+python scripts/build_robomimic_state.py --task can --root "$PWD/DIdata"
+python scripts/build_robomimic_state.py --task square --root "$PWD/DIdata"
+python scripts/ap_queue.py
+```
+
+Once the main queue completes, keep its checkpoints and probe features. Run the two supplementary stages in order.
+
+```bash
+bash scripts/ap_v2.sh && bash scripts/ap_v3.sh
+```
+
+New runs are stored under `DIdata/runs/ap_suite_v{1,2,3}/`. The published results stay in `results/` and `paper/evidence/`. The original study reused some pilot checkpoints. The release queue trains them in a common directory, so fresh runs may differ numerically.
+
+## Acknowledgments and license
+
+AP-DemInf builds on [Robot Data Curation with Mutual Information Estimators](https://www.roboticsproceedings.org/rss21/p023.html) by Hejna et al. (RSS 2025). The [upstream implementation](https://github.com/jhejna/demonstration-information/tree/232151defb258b5ceb0a6b62644574b57d981b58) is credited in the [upstream notes](docs/UPSTREAM.md).
+
+Code is released under the [MIT License](LICENSE). Datasets, simulators and third-party assets retain their respective licenses.
